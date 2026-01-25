@@ -223,6 +223,8 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
     var logoKiri = '<?=base_url() . $setting->logo_kiri?>';
     var tandatangan = '<?=base_url() . $setting->tanda_tangan?>';
     var authBg1 = '<?= isset($setting->auth_bg_1) ? base_url() . $setting->auth_bg_1 : '' ?>';
+    var csrfName = '<?= $this->security->get_csrf_token_name() ?>';
+    var csrfHash = '<?= $this->security->get_csrf_hash() ?>';
     var satuanPend = JSON.parse(JSON.stringify(<?= json_encode($satuan)?>));
 
     function submitSetting() {
@@ -415,6 +417,9 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
         });
 
         function uploadAttach(action, data) {
+            if (csrfName && csrfHash) {
+                data.append(csrfName, csrfHash);
+            }
             $.ajax({
                 type: "POST",
                 enctype: 'multipart/form-data',

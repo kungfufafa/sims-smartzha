@@ -9,7 +9,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <title>Garuda CBT Installer</title>
+    <title>SMARTZHA Installer</title>
 
     <link rel="shortcut icon" href="<?= base_url('assets/img/favicon.png') ?>" type="image/x-icon">
 
@@ -36,6 +36,13 @@
     <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
 
     <style>
+        .install-page {
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        body {
+            background-color: #f2f2f2;
+        }
         .progress-container {
             margin-top: 10px;
         }
@@ -59,9 +66,6 @@
         }
         .progress-bar-inner.secondary {
             background-color: #2196f3;
-        }
-        .gradient {
-            background: linear-gradient(90deg, #6A21EA 0%, #F524EF 100%);
         }
     </style>
 </head>
