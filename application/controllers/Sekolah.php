@@ -89,6 +89,8 @@ class Sekolah extends MY_Controller {
 	}
 
 	public function saveSetting() {
+		$this->ensure_login_mode_column();
+		$this->ensure_auth_background_columns();
 		$sekolah = $this->input->post('nama_sekolah', true);
 		$nss = $this->input->post('nss', true);
         $npsn = $this->input->post('npsn', true);
@@ -114,6 +116,9 @@ class Sekolah extends MY_Controller {
 		$nama_aplikasi = $this->input->post('nama_aplikasi', true);
 		$logo_kanan = $this->input->post('logo_kanan', true);
 		$logo_kiri = $this->input->post('logo_kiri', true);
+		$auth_bg_1 = $this->input->post('auth_bg_1', true);
+		$login_mode = $this->input->post('login_mode', true);
+		$login_mode = in_array($login_mode, ['0', '1', '2'], true) ? $login_mode : '0';
 
 
 		$insert = [
@@ -138,10 +143,42 @@ class Sekolah extends MY_Controller {
 			'nama_aplikasi' => $nama_aplikasi,
 			'logo_kanan' => str_replace(base_url(), '', $logo_kanan ?? ''),
 			'logo_kiri' => str_replace(base_url(), '', $logo_kiri ?? ''),
+			'auth_bg_1' => str_replace(base_url(), '', $auth_bg_1 ?? ''),
+			'login_mode' => $login_mode,
 		];
 
 		$this->db->where('id_setting', 1);
 		$update = $this->db->update('setting', $insert);
 		$this->output_json($update);
+	}
+
+	private function ensure_login_mode_column() {
+		if ($this->db->field_exists('login_mode', 'setting')) {
+			return;
+		}
+
+		$this->load->dbforge();
+		$fields = [
+			'login_mode' => [
+				'type' => 'TINYINT',
+				'constraint' => 1,
+				'default' => 0
+			]
+		];
+		$this->dbforge->add_column('setting', $fields);
+		$this->db->set('login_mode', '0', false);
+		$this->db->where('login_mode IS NULL', null, false);
+		$this->db->update('setting');
+	}
+
+	private function ensure_auth_background_columns() {
+		if ($this->db->field_exists('auth_bg_1', 'setting')) {
+			return;
+		}
+
+		$this->load->dbforge();
+		$this->dbforge->add_column('setting', [
+			'auth_bg_1' => ['type' => 'LONGTEXT']
+		]);
 	}
 }

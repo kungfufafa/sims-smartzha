@@ -2,6 +2,18 @@
     <div class="info-box bg-transparent shadow-none">
         <?php
         $logo_app = $setting->logo_kanan == null ? base_url() . 'assets/img/favicon.png' : base_url() . $setting->logo_kanan;
+        $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
+        $login_allow_choose = $login_mode === '2';
+        $login_label = $login_allow_choose ? 'User memilih mode login' : ($login_mode === '1' ? 'Login CBT' : 'Login Elearning & CBT');
+        $login_default = $login_mode === '1' ? '1' : '0';
+        $use_custom_auth_bg = !empty($setting->auth_bg_1);
+        $auth_images = $use_custom_auth_bg
+            ? [base_url() . $setting->auth_bg_1]
+            : [
+                base_url("/assets/img/wall1.jpg"),
+                base_url("/assets/img/wall2.png"),
+                base_url("/assets/img/wall3.jpg"),
+            ];
         ?>
         <img src="<?= $logo_app ?>" width="60" height="60">
         <div class="info-box-content ml-2" style="text-shadow: 1px 1px 2px #000000">
@@ -47,11 +59,13 @@
                         </div>
                         <div class="row">
                             <div class="col-8">
-                                <div class="icheck-cyan">
-                                    <input type='checkbox' id="cbt-only" name='cbt-only'
-                                           value='1' checked="checked"/>
-                                    <label for="cbt-only">Login CBT</label>
-                                </div>
+                                <select class="form-control" id="cbt-only" name="cbt-only" <?= $login_allow_choose ? '' : 'disabled' ?>>
+                                    <option value="1" <?= $login_default === '1' ? 'selected' : '' ?>>Login CBT</option>
+                                    <option value="0" <?= $login_default === '0' ? 'selected' : '' ?>>Login Elearning & CBT</option>
+                                </select>
+                                <!-- <small class="form-text text-muted">
+                                    <?= $login_allow_choose ? 'Pilih mode login sesuai kebutuhan.' : 'Mode login: ' . $login_label . ' (diatur admin).' ?>
+                                </small> -->
                             </div>
                             <!-- /.col -->
                             <div class="col-4">
@@ -74,18 +88,30 @@
 <script src="<?= base_url() ?>/assets/app/js/jquery.backstretch.js"></script>
 <script type="text/javascript">
     let base_url = '<?=base_url();?>';
-    var img = ["wall1.jpg", "wall2.png", "wall3.jpg"];
+    const loginModeSetting = <?= json_encode($login_mode) ?>;
+    const allowLoginChoose = loginModeSetting === '2';
+    const authImages = <?= json_encode($auth_images) ?>;
 
-    $.backstretch([
-        base_url + 'assets/img/' + img[0],
-        base_url + 'assets/img/' + img[1],
-        base_url + 'assets/img/' + img[2]
-    ], {
-        fade: 1000,
-        duration: 10000
-    });
+    if (authImages.length > 1) {
+        $.backstretch(authImages, {
+            fade: 1000,
+            duration: 10000
+        });
+    } else if (authImages.length === 1) {
+        $.backstretch(authImages[0], {fade: 1000});
+    }
 
     $(document).ready(function(){
+        const storedLoginMode = localStorage.getItem('garudaCBT.login');
+        const validStored = storedLoginMode === '1' || storedLoginMode === '0';
+        const resolvedMode = allowLoginChoose ? (validStored ? storedLoginMode : '0') : loginModeSetting;
+        localStorage.setItem('garudaCBT.login', resolvedMode);
+        $('#cbt-only').val(resolvedMode);
+        if (allowLoginChoose) {
+            $('#cbt-only').on('change', function () {
+                localStorage.setItem('garudaCBT.login', $(this).val());
+            });
+        }
         $('#myCarousel').carousel({
             interval: 1000 * 2,
             pause: 'none'
@@ -106,11 +132,8 @@
             var btnsubmit = $('#submit');
             btnsubmit.attr('disabled', 'disabled').val('Wait...');
 
-            const arrForm = $(this).serializeArray()
-            const cbtOnly = arrForm.find(function (obj) {
-                return obj.name === 'cbt-only'
-            })
-            localStorage.setItem('garudaCBT.login', cbtOnly !== undefined ? '1' : '0')
+            const submitMode = allowLoginChoose ? $('#cbt-only').val() : loginModeSetting;
+            localStorage.setItem('garudaCBT.login', submitMode)
 
             $.ajax({
             url: $(this).attr('action'),
@@ -123,8 +146,7 @@
                 if(data.status){
                     infobox.addClass('info-box align-items-center justify-content-center bg-gradient-success').text('Login Sukses');
 
-                    const isLogin = localStorage.getItem('garudaCBT.login')
-                    const isCbtMode = isLogin ? isLogin === '1' : false
+                    const isCbtMode = submitMode === '1'
                     let go = base_url + data.url;
                     if (isCbtMode && data.role === 'siswa') {
                         go = 'cbtsiswa/cbt'

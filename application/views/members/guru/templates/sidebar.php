@@ -128,8 +128,12 @@
         {'name': 'LOGOUT', 'link': '', 'icon': 'fas fa-sign-out-alt', 'cbt': '1'},
     ];
 
-    const isLogin = localStorage.getItem('garudaCBT.login')
-    const isCbtMode = isLogin ? isLogin === '1' : false
+    const loginModeSetting = <?= json_encode(isset($setting->login_mode) ? (string) $setting->login_mode : null) ?>;
+    const storedLoginMode = localStorage.getItem('garudaCBT.login');
+    const isForcedMode = loginModeSetting === '0' || loginModeSetting === '1';
+    const loginMode = isForcedMode ? loginModeSetting : ((storedLoginMode === '1' || storedLoginMode === '0') ? storedLoginMode : '0');
+    localStorage.setItem('garudaCBT.login', loginMode);
+    const isCbtMode = loginMode === '1'
     let htmlMenu = '';
     menus.forEach(function (header) {
         if (isCbtMode && header.cbt === '0') {

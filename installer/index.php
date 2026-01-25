@@ -1,8 +1,44 @@
 <?php
-$base_url = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == "on") ? "https" : "http");
-$base_url .= "://" . $_SERVER['HTTP_HOST'];
-$base_url .= str_replace(basename($_SERVER['SCRIPT_NAME']), "", $_SERVER['SCRIPT_NAME']);
+// Build a safe base URL from the incoming host, keeping port/IPv6 when present.
+$scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
+$raw_host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
+$host = 'localhost';
+$port = '';
+$host_from_header = false;
+
+$parsed = parse_url($scheme . '://' . $raw_host);
+if ($parsed !== false && isset($parsed['host'])) {
+    $candidate_host = $parsed['host'];
+    $candidate_port = $parsed['port'] ?? null;
+    $is_ip = filter_var($candidate_host, FILTER_VALIDATE_IP);
+    $is_domain = filter_var($candidate_host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) || $candidate_host === 'localhost';
+
+    if ($is_ip || $is_domain) {
+        $host = strtolower($candidate_host);
+        $host_from_header = true;
+        if ($candidate_port) {
+            $port = ':' . (int) $candidate_port;
+        }
+    }
+}
+
+if (!$host_from_header) {
+    $fallback = $_SERVER['SERVER_NAME'] ?? 'localhost';
+    $is_fallback_ip = filter_var($fallback, FILTER_VALIDATE_IP);
+    $is_fallback_domain = filter_var($fallback, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) || $fallback === 'localhost';
+    if ($is_fallback_ip || $is_fallback_domain) {
+        $host = strtolower($fallback);
+    }
+}
+
+if (strpos($host, ':') !== false && $host[0] !== '[') {
+    $host = '[' . $host . ']';
+}
+
+$base_path = str_replace(basename($_SERVER['SCRIPT_NAME']), '', $_SERVER['SCRIPT_NAME']);
+$base_url = $scheme . '://' . $host . $port . $base_path;
 $base_url = str_replace('installer/', '', $base_url);
+$installer_url = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
 
 ?>
 
@@ -106,24 +142,15 @@ $base_url = str_replace('installer/', '', $base_url);
                     IMPORT file database di dalam folder /assets/app/db/master.sql
                 </li>
                 <li>
-                    Buka file <b>database.php</b> di dalam folder /application/config/
+                    Buka file <b>.env</b> di root project (atau copy <b>.env.example</b> menjadi <b>.env</b>).
                 </li>
                 <li>
-                    Ganti baris kode dibawah ini:
+                    Isi baris berikut di <b>.env</b>:
                     <pre style="white-space: pre-line">
-                        <code><span class="badge badge-light">'hostname' =&gt; '',</span></code>
-                        <code><span class="badge badge-light">'username' =&gt; '',</span></code>
-                        <code><span class="badge badge-light">'password' =&gt; '',</span></code>
-                        <code><span class="badge badge-light">'database' =&gt; '',</span></code>
-                    </pre>
-                    menjadi:
-                    <br>
-                    <pre style="white-space: pre-line">
-                        <code><span class="badge badge-light">'hostname' =&gt; 'localhost', </span>
-                            <span class="badge badge-light">'username' =&gt; '',  </span> // default xampp tidak menggunakan username, laragon menggunakan username = root
-                            <span class="badge badge-light">'password' =&gt; '',  </span> // default xampp dan laragon tidak menggunakan password
-                            <span class="badge badge-light">'database' =&gt; 'nama_database', </span> // sesuaikan dengan nama database yang dibuat
-                        </code>
+                        <code><span class="badge badge-light">DB_HOST=localhost</span></code>
+                        <code><span class="badge badge-light">DB_USERNAME=root</span></code>
+                        <code><span class="badge badge-light">DB_PASSWORD=</span></code>
+                        <code><span class="badge badge-light">DB_DATABASE=nama_database</span></code>
                     </pre>
                 </li>
                 <li>
@@ -175,13 +202,13 @@ $base_url = str_replace('installer/', '', $base_url);
             formData.append('cond', reason)
 
             $.ajax({
-                url: 'install.php',
+                url: '<?= $installer_url ?>/install.php',
                 method: 'POST',
                 processData: false,
                 contentType: false,
                 data: formData,
-                success: function (res) {
-                    const response = JSON.parse(res);
+                dataType: 'json',
+                success: function (response) {
                     if (response.data) {
                         $('#input-nama-host').val(response.data.hostname);
                         $('#input-user-host').val(response.data.username);

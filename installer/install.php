@@ -34,14 +34,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$db_exist && !$table_exist && !$core->checkEmpty($postData)) {
             $message = $core->show_message(4, 'error', "Gagal membuat database, pastikan semua parameter diisi dengan benar.");
         } // Pastikan file ada
-        elseif (!$db_exist && !$table_exist && !$core->checkFile()) { // cek apakah file database.php sudah ada, skip jika update
-            $message = $core->show_message(5, 'error', "File application/config/database.php tidak ditemukan setelah penulisan.");
+        elseif (!$db_exist && !$table_exist && !$core->checkFile()) { // cek apakah file .env bisa dibuat/ditulis, skip jika update
+            $message = $core->show_message(5, 'error', "File .env tidak bisa dibuat atau ditulis.");
         } // Buat database
         elseif (!$db_exist && !$table_exist && !$database->create_database($postData)) { // skip jika update
             $message = $core->show_message(6, 'error', "Gagal membuat database, pastikan semua parameter diisi dengan benar.");
-        } // Tulis konfigurasi ke database.php
+        } // Tulis konfigurasi ke .env
         elseif (!$db_exist && !$table_exist && !$core->write_db_config($postData)) { // skip jika update
-            $message = $core->show_message(7, 'error', "Tidak bisa membuat file konfigurasi database. Coba ubah permission file menjadi 777.");
+            $message = $core->show_message(7, 'error', "Tidak bisa membuat file .env. Coba ubah permission file menjadi 600 (atau 640/644 jika diperlukan) untuk menjaga keamanan kredensial.");
         } // Buat tabel dari master.sql
         elseif (!$table_exist && !$database->create_tables($postData)) { // skip jika tabel sudah ada
             $message = $core->show_message(8, 'error', "Gagal membuat tabel, pastikan file SQL valid dan struktur sudah sesuai.");

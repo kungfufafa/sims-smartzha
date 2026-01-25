@@ -8,7 +8,12 @@ define('BASEPATH', str_replace("\\", "/", $application_folder) . '/');
 class Core {
 
     function checkFile() {
-        return file_exists('../application/config/database.php');
+        $path = '../.env';
+        if (file_exists($path)) {
+            return is_writable($path);
+        }
+
+        return is_writable(dirname($path));
     }
 
     function checkEmpty($data) {
@@ -104,45 +109,85 @@ class Core {
     }
 
     function write_db_config($data) {
-        $template_path = '../assets/app/db/database.php';
-        $output_path = '../application/config/database.php';
-        if (!file_exists($template_path)) {
-            error_log("Template konfigurasi database tidak ditemukan.");
-            return false;
+        $output_path = '../.env';
+        $env_lines = array();
+
+        if (file_exists($output_path)) {
+            $env_lines = file($output_path, FILE_IGNORE_NEW_LINES);
+            if ($env_lines === false) {
+                error_log("Gagal membaca file .env.");
+                return false;
+            }
         }
 
-        $database_file = file_get_contents($template_path);
-        if ($database_file === false) {
-            error_log("Gagal membaca template konfigurasi.");
-            return false;
-        }
+        $escape_env_value = function ($value) {
+            $value = trim(str_replace(array("\r", "\n"), '', (string) $value));
+            $value = str_replace("\\", "\\\\", $value);
+            $value = str_replace('"', '\\"', $value);
+            return '"' . $value . '"';
+        };
 
-        $new = str_replace(
-            ["%HOSTNAME%", "%USERNAME%", "%PASSWORD%", "%DATABASE%"],
-            [
-                htmlspecialchars($data['hostname'], ENT_QUOTES),
-                htmlspecialchars($data['username'], ENT_QUOTES),
-                htmlspecialchars($data['password'], ENT_QUOTES),
-                htmlspecialchars($data['database'], ENT_QUOTES)
-            ],
-            $database_file
+        $values = array(
+            'DB_HOST' => isset($data['hostname']) ? $escape_env_value($data['hostname']) : '""',
+            'DB_USERNAME' => isset($data['username']) ? $escape_env_value($data['username']) : '""',
+            'DB_PASSWORD' => isset($data['password']) ? $escape_env_value($data['password']) : '""',
+            'DB_DATABASE' => isset($data['database']) ? $escape_env_value($data['database']) : '""'
         );
 
-        @chmod($output_path, 0777);
-        if (is_writable(dirname($output_path))) {
+        $updated = array();
+        $new_lines = array();
+
+        foreach ($env_lines as $line) {
+            $trim = trim($line);
+            if ($trim === '' || $trim[0] === '#' || $trim[0] === ';') {
+                $new_lines[] = $line;
+                continue;
+            }
+
+            $pos = strpos($line, '=');
+            if ($pos === false) {
+                $new_lines[] = $line;
+                continue;
+            }
+
+            $key = trim(substr($line, 0, $pos));
+            if ($key !== '' && array_key_exists($key, $values)) {
+                $new_lines[] = $key . '=' . $values[$key];
+                $updated[$key] = true;
+            } else {
+                $new_lines[] = $line;
+            }
+        }
+
+        foreach ($values as $key => $value) {
+            if (!isset($updated[$key])) {
+                $new_lines[] = $key . '=' . $value;
+            }
+        }
+
+        $new = implode(PHP_EOL, $new_lines);
+        if ($new === '' || substr($new, -strlen(PHP_EOL)) !== PHP_EOL) {
+            $new .= PHP_EOL;
+        }
+
+        $can_write = file_exists($output_path) ? is_writable($output_path) : is_writable(dirname($output_path));
+        if ($can_write) {
             $handle = fopen($output_path, 'w+');
             if ($handle === false) {
-                error_log("Gagal membuka file konfigurasi untuk ditulis.");
+                error_log("Gagal membuka file .env untuk ditulis.");
                 return false;
             }
 
             if (fwrite($handle, $new) === false) {
                 fclose($handle);
-                error_log("Gagal menulis konfigurasi ke file.");
+                error_log("Gagal menulis konfigurasi ke .env.");
                 return false;
             }
 
             fclose($handle);
+            if (!@chmod($output_path, 0600)) {
+                error_log("Gagal mengatur permission file .env.");
+            }
             return true;
         } else {
             error_log("Direktori tidak dapat ditulisi: " . dirname($output_path));

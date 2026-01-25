@@ -1,6 +1,7 @@
 */config/development
 */logs/log-*.php
 !*/logs/index.html
+/.env
 */cache/*
 !*/cache/index.html
 !*/cache/.htaccess

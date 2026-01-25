@@ -133,7 +133,7 @@
                                                 </div>
                                                 <div class="form-group col-md-6">
                                                     <label class="col-form-label">Ulangi Password</label>
-                                                    <input type="text" id="input-rep-pass" class="form-control adm"
+                                                    <input type="text" id="input-rep-pass" name="password_confirm" class="form-control adm"
                                                            required="" <?= $readAdminPass ?>>
                                                 </div>
                                             </div>
@@ -359,7 +359,14 @@
                         icon: "error"
                     });
                 } else {
-                    if ($('#input-pass').val() === $('#input-rep-pass').val()) {
+                    const username = ($('#input-user').val() || '').trim();
+                    if (username.length < 5) {
+                        Swal.fire({
+                            title: "ERROR",
+                            text: "Username minimal 5 karakter",
+                            icon: "error"
+                        });
+                    } else if ($('#input-pass').val() === $('#input-rep-pass').val()) {
                         if ($('#input-pass').val().length < 6) {
                             Swal.fire({
                                 title: "ERROR",
@@ -442,6 +449,15 @@
             $('#input-satuan').html(htmlOptions);
         });
 
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         $('#installapp').submit(function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -471,10 +487,26 @@
                     $('.loading').addClass('d-none');
                     console.log(response);
                     const isSuccess = response.admin && response.insert;
+                    let errorHtml = 'Gagal menyimpan data aplikasi';
+                    if (!isSuccess && response.errors) {
+                        const items = [];
+                        Object.keys(response.errors).forEach(function (key) {
+                            if (response.errors[key]) {
+                                items.push('<li>' + escapeHtml(response.errors[key]) + '</li>');
+                            }
+                        });
+                        if (items.length > 0) {
+                            errorHtml = '<ul>' + items.join('') + '</ul>';
+                        } else if (response.message) {
+                            errorHtml = escapeHtml(response.message);
+                        }
+                    } else if (!isSuccess && response.message) {
+                        errorHtml = escapeHtml(response.message);
+                    }
                     swal.close();
                     swal.fire({
                         title: isSuccess ? "Sukses" : "Gagal!",
-                        html: isSuccess ? "Aplikasi berhasil diinstall" : 'Gagal menyimpan data aplikasi',
+                        html: isSuccess ? "Aplikasi berhasil diinstall" : errorHtml,
                         icon: isSuccess ? "success" : "error",
                         closeOnClickOutside: false,
                         showCancelButton: false,

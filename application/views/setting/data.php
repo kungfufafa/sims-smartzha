@@ -1,5 +1,6 @@
 <?php
 $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK"]];
+$login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
 ?>
 <div class="content-wrapper bg-white pt-4">
     <section class="content-header">
@@ -27,159 +28,190 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                 </div>
                 <div class="card-body">
                     <?= form_open('', array('id' => 'savesetting')) ?>
-                    <div class="row">
-                        <div class="col-md-6 mb-4">
-                            <label>Nama Aplikasi *</label>
-                            <input type="text" name="nama_aplikasi" class="form-control required"
-                                   value="<?= $setting->nama_aplikasi ?>">
-                        </div>
-                        <div class="col-md-6 mb-4">
-                            <label>Nama Sekolah *</label>
-                            <input type="text" name="nama_sekolah" class="form-control required"
-                                   value="<?= $setting->sekolah ?>" required>
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>NSS/NSM</label>
-                            <input type="number" name="nss" class="form-control" value="<?= $setting->nss ?>">
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>NPSN</label>
-                            <input type="number" name="npsn" class="form-control" value="<?= $setting->npsn ?>">
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>Jenjang *</label>
-                            <select id="jenjang" class="form-control required" data-placeholder="Pilih Jenjang"
-                                    name="jenjang" required>
-                                <option value="" disabled>Pilih Jenjang</option>
-                                <?php
-                                $jenjang = ["SD/MI", "SMP/MTS", "SMA/MA/SMK"];
-                                for ($i = 0; $i < 3; $i++) {
-                                    $arrJenjang[$i + 1] = $jenjang[$i];
-                                }
-                                foreach ($arrJenjang as $key => $val) :
-                                    $selected = $setting->jenjang == $key ? 'selected' : '';
-                                    ?>
-                                    <option value="<?= $key ?>" <?= $selected ?>><?= $val ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>Satuan Pend. *</label>
-                            <select id="satuan-pend" class="form-control required" data-placeholder="Satuan Pendidikan"
-                                    name="satuan_pendidikan" required>
-                                <option value="0" disabled>Satuan Pendidikan</option>
-                                <?php
-                                $satuan_selected = $satuan[$setting->jenjang];
-                                for ($i = 0; $i < count($satuan_selected); $i++) {
-                                    $arrSatuan[$i + 1] = $satuan_selected[$i];
-                                }
-                                foreach ($arrSatuan as $keys => $vals) :
-                                    $selecteds = $setting->satuan_pendidikan == $keys ? 'selected' : '';
-                                    ?>
-                                    <option value="<?= $keys ?>" <?= $selecteds ?>><?= $vals ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-4 mb-4">
-                            <label>Alamat *</label>
-                            <br>
-                            <textarea class="w-100 p-2 required" name="alamat" rows="5"
-                                      required><?= $setting->alamat ?></textarea>
-                        </div>
-                        <div class="col-md-8">
+                    <ul class="nav nav-tabs" id="setting-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="tab-school-link" data-toggle="tab" href="#tab-school"
+                               role="tab" aria-controls="tab-school" aria-selected="true">Informasi Sekolah</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-app-link" data-toggle="tab" href="#tab-app"
+                               role="tab" aria-controls="tab-app" aria-selected="false">Informasi Aplikasi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-asset-link" data-toggle="tab" href="#tab-asset"
+                               role="tab" aria-controls="tab-asset" aria-selected="false">Aset</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content pt-3" id="setting-tabs-content">
+                        <div class="tab-pane fade show active" id="tab-school" role="tabpanel" aria-labelledby="tab-school-link">
                             <div class="row">
-                                <div class="col-md-6 mb-4">
+                                <div class="col-md-6 col-lg-8 mb-3">
+                                    <label>Nama Sekolah *</label>
+                                    <input type="text" name="nama_sekolah" class="form-control required"
+                                           value="<?= $setting->sekolah ?>" required>
+                                </div>
+                                <div class="col-md-3 col-lg-2 mb-3">
+                                    <label>NPSN</label>
+                                    <input type="number" name="npsn" class="form-control" value="<?= $setting->npsn ?>">
+                                </div>
+                                <div class="col-md-3 col-lg-2 mb-3">
+                                    <label>NSS/NSM</label>
+                                    <input type="number" name="nss" class="form-control" value="<?= $setting->nss ?>">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Jenjang *</label>
+                                    <select id="jenjang" class="form-control required" data-placeholder="Pilih Jenjang"
+                                            name="jenjang" required>
+                                        <option value="" disabled>Pilih Jenjang</option>
+                                        <?php
+                                        $jenjang = ["SD/MI", "SMP/MTS", "SMA/MA/SMK"];
+                                        for ($i = 0; $i < 3; $i++) {
+                                            $arrJenjang[$i + 1] = $jenjang[$i];
+                                        }
+                                        foreach ($arrJenjang as $key => $val) :
+                                            $selected = $setting->jenjang == $key ? 'selected' : '';
+                                            ?>
+                                            <option value="<?= $key ?>" <?= $selected ?>><?= $val ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Satuan Pend. *</label>
+                                    <select id="satuan-pend" class="form-control required" data-placeholder="Satuan Pendidikan"
+                                            name="satuan_pendidikan" required>
+                                        <option value="0" disabled>Satuan Pendidikan</option>
+                                        <?php
+                                        $satuan_selected = $satuan[$setting->jenjang];
+                                        for ($i = 0; $i < count($satuan_selected); $i++) {
+                                            $arrSatuan[$i + 1] = $satuan_selected[$i];
+                                        }
+                                        foreach ($arrSatuan as $keys => $vals) :
+                                            $selecteds = $setting->satuan_pendidikan == $keys ? 'selected' : '';
+                                            ?>
+                                            <option value="<?= $keys ?>" <?= $selecteds ?>><?= $vals ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Kepala Sekolah *</label>
+                                    <input type="text" name="kepsek" class="form-control required"
+                                           value="<?= $setting->kepsek ?>" required>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label>NIP</label>
+                                    <input type="number" name="nip" class="form-control" value="<?= $setting->nip ?>">
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label>Alamat *</label>
+                                    <textarea class="form-control required" name="alamat" rows="4"
+                                              required><?= $setting->alamat ?></textarea>
+                                </div>
+                                <div class="col-md-4 mb-3">
                                     <label>Desa/Kelurahan *</label>
                                     <input type="text" name="desa" class="form-control required"
                                            value="<?= $setting->desa ?>" required>
                                 </div>
-                                <div class="col-md-6 mb-4">
+                                <div class="col-md-4 mb-3">
                                     <label>Kecamatan *</label>
                                     <input type="text" name="kec" class="form-control required"
                                            value="<?= $setting->kecamatan ?>" required>
                                 </div>
-                                <div class="col-md-5 mb-4">
+                                <div class="col-md-4 mb-3">
                                     <label>Kabupaten/Kota *</label>
-                                    <input type="text" name="kota" class="form-control required" value="<?= $setting->kota ?>"
-                                           required>
+                                    <input type="text" name="kota" class="form-control required"
+                                           value="<?= $setting->kota ?>" required>
                                 </div>
-                                <div class="col-md-2 mb-4">
-                                    <label>Kode Pos</label>
-                                    <input type="number" name="kode_pos" class="form-control" value="<?= $setting->kode_pos ?>">
-                                </div>
-                                <div class="col-md-5 mb-4">
+                                <div class="col-md-6 mb-3">
                                     <label>Provinsi *</label>
                                     <input type="text" name="provinsi" class="form-control required"
                                            value="<?= $setting->provinsi ?>" required>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>Faksimili</label>
-                            <input type="text" name="fax" class="form-control" value="<?= $setting->fax ?>">
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>Website</label>
-                            <input type="text" name="web" class="form-control" value="<?= $setting->web ?>">
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>Email</label>
-                            <input type="text" name="email" class="form-control" value="<?= $setting->email ?>">
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label>Nomor Telepon</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">+62</span>
+                                <div class="col-md-3 mb-3">
+                                    <label>Kode Pos</label>
+                                    <input type="number" name="kode_pos" class="form-control" value="<?= $setting->kode_pos ?>">
                                 </div>
-                                <input type="number" name="tlp" class="form-control" value="<?= $setting->telp ?>">
+                                <div class="col-md-3 mb-3">
+                                    <label>Nomor Telepon</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">+62</span>
+                                        </div>
+                                        <input type="number" name="tlp" class="form-control" value="<?= $setting->telp ?>">
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Email</label>
+                                    <input type="text" name="email" class="form-control" value="<?= $setting->email ?>">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Website</label>
+                                    <input type="text" name="web" class="form-control" value="<?= $setting->web ?>">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Faksimili</label>
+                                    <input type="text" name="fax" class="form-control" value="<?= $setting->fax ?>">
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-5 mb-4">
-                            <label>Kepala Sekolah *</label>
-                            <input type="text" name="kepsek" class="form-control required"
-                                   value="<?= $setting->kepsek ?>" required>
+                        <div class="tab-pane fade" id="tab-app" role="tabpanel" aria-labelledby="tab-app-link">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Nama Aplikasi *</label>
+                                    <input type="text" name="nama_aplikasi" class="form-control required"
+                                           value="<?= $setting->nama_aplikasi ?>">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Mode Login *</label>
+                                    <select name="login_mode" class="form-control required">
+                                        <option value="0" <?= $login_mode === '0' ? 'selected' : '' ?>>Login Elearning & CBT</option>
+                                        <option value="1" <?= $login_mode === '1' ? 'selected' : '' ?>>Login CBT</option>
+                                        <option value="2" <?= $login_mode === '2' ? 'selected' : '' ?>>User memilih mode login</option>
+                                    </select>
+                                    <small class="form-text text-muted">Pilih mode login global atau biarkan user memilih.</small>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-3 mb-4">
-                            <label>NIP</label>
-                            <input type="number" name="nip" class="form-control" value="<?= $setting->nip ?>">
+                        <div class="tab-pane fade" id="tab-asset" role="tabpanel" aria-labelledby="tab-asset-link">
+                            <div class="row">
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="form-group pb-2 mb-0">
+                                        <label for="tanda-tangan">Tandatangan</label>
+                                        <input type="file" id="tanda-tangan" name="logo" class="dropify"
+                                               data-max-file-size-preview="2M" data-allowed-file-extensions="jpg jpeg png"
+                                               data-default-file="<?= base_url() . $setting->tanda_tangan ?>"/>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="form-group pb-2 mb-0">
+                                        <label for="logo-kiri">Logo Kiri / Logo Aplikasi</label>
+                                        <input type="file" id="logo-kiri" name="logo" class="dropify"
+                                               data-max-file-size-preview="2M"
+                                               data-allowed-file-extensions="jpg jpeg png"
+                                               data-default-file="<?= base_url() . $setting->logo_kiri ?>"/>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="form-group pb-2 mb-0">
+                                        <label for="logo-kanan">Logo Kanan</label>
+                                        <input type="file" id="logo-kanan" name="logo" class="dropify"
+                                               data-max-file-size-preview="2M"
+                                               data-allowed-file-extensions="jpg jpeg png"
+                                               data-default-file="<?= base_url() . $setting->logo_kanan ?>"/>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="form-group pb-2 mb-0">
+                                        <label for="auth-bg-1">Background Login</label>
+                                        <input type="file" id="auth-bg-1" name="logo" class="dropify"
+                                               data-max-file-size-preview="2M"
+                                               data-allowed-file-extensions="jpg jpeg png"
+                                               data-default-file="<?= isset($setting->auth_bg_1) ? base_url() . $setting->auth_bg_1 : '' ?>"/>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <?= form_close() ?>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <?= form_open_multipart('', array('id' => 'set-tandatangan')) ?>
-                            <div class="form-group pb-2">
-                                <label for="logo-kiri">Tandatangan</label>
-                                <input type="file" id="tanda-tangan" name="logo" class="dropify"
-                                       data-max-file-size-preview="2M" data-allowed-file-extensions="jpg jpeg png"
-                                       data-default-file="<?= base_url() . $setting->tanda_tangan ?>"/>
-                            </div>
-                            <?= form_close() ?>
-                        </div>
-                        <div class="col-md-4">
-                            <?= form_open_multipart('', array('id' => 'set-logo-kiri')) ?>
-                            <div class="form-group pb-2">
-                                <label for="logo-kiri">Logo Kiri / Logo Aplikasi</label>
-                                <input type="file" id="logo-kiri" name="logo" class="dropify"
-                                       data-max-file-size-preview="2M"
-                                       data-allowed-file-extensions="jpg jpeg png"
-                                       data-default-file="<?= base_url() . $setting->logo_kiri ?>"/>
-                            </div>
-                            <?= form_close() ?>
-                        </div>
-                        <div class="col-md-4">
-                            <?= form_open_multipart('', array('id' => 'set-logo-kanan')) ?>
-                            <div class="form-group pb-2">
-                                <label for="logo-kanan">Logo Kanan</label>
-                                <input type="file" id="logo-kanan" name="logo" class="dropify"
-                                       data-max-file-size-preview="2M"
-                                       data-allowed-file-extensions="jpg jpeg png"
-                                       data-default-file="<?= base_url() . $setting->logo_kanan ?>"/>
-                            </div>
-                            <?= form_close() ?>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -190,6 +222,7 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
     var logoKanan = '<?=base_url() . $setting->logo_kanan?>';
     var logoKiri = '<?=base_url() . $setting->logo_kiri?>';
     var tandatangan = '<?=base_url() . $setting->tanda_tangan?>';
+    var authBg1 = '<?= isset($setting->auth_bg_1) ? base_url() . $setting->auth_bg_1 : '' ?>';
     var satuanPend = JSON.parse(JSON.stringify(<?= json_encode($satuan)?>));
 
     function submitSetting() {
@@ -237,6 +270,8 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                     {'font-size': '10pt'},
                     {'background-size': '100px 60px'}
                 );
+            } else if (element.element.id === 'auth-bg-1') {
+                authBg1 = '';
             }
         });
 
@@ -294,7 +329,8 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                 $.ajax({
                     url: base_url + 'sekolah/savesetting',
                     type: 'POST',
-                    data: $(this).serialize() + '&logo_kanan=' + logoKanan + '&logo_kiri=' + logoKiri + '&tanda_tangan=' + tandatangan,
+                    data: $(this).serialize() + '&logo_kanan=' + logoKanan + '&logo_kiri=' + logoKiri + '&tanda_tangan=' + tandatangan +
+                        '&auth_bg_1=' + authBg1,
                     success: function (response) {
                         console.log(response);
                         swal.fire({
@@ -331,7 +367,8 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                 };
                 reader.readAsDataURL(input.files[0]);
 
-                var form = new FormData($('#set-logo-kanan')[0]);
+                var form = new FormData();
+                form.append('logo', input.files[0]);
                 uploadAttach(base_url + 'sekolah/uploadfile/logo_kanan', form);
             }
         });
@@ -345,7 +382,8 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                 };
                 reader.readAsDataURL(input.files[0]);
 
-                var form = new FormData($('#set-logo-kiri')[0]);
+                var form = new FormData();
+                form.append('logo', input.files[0]);
                 uploadAttach(base_url + 'sekolah/uploadfile/logo_kiri', form);
             }
         });
@@ -361,8 +399,18 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                 };
                 reader.readAsDataURL(input.files[0]);
 
-                var form = new FormData($('#set-tandatangan')[0]);
+                var form = new FormData();
+                form.append('logo', input.files[0]);
                 uploadAttach(base_url + 'sekolah/uploadfile/tandatangan', form);
+            }
+        });
+
+        $("#auth-bg-1").change(function () {
+            var input = $(this)[0];
+            if (input.files && input.files[0]) {
+                var form = new FormData();
+                form.append('logo', input.files[0]);
+                uploadAttach(base_url + 'sekolah/uploadfile/auth_bg_1', form);
             }
         });
 
@@ -377,7 +425,9 @@ $satuan = ["1" => ["SD", "MI"], "2" => ["SMP", "MTS"], "3" => ["SMA", "MA", "SMK
                 cache: false,
                 timeout: 600000,
                 success: function (data) {
-                    if (data.src.includes('kanan')) {
+                    if (data.src.includes('auth_bg_1')) {
+                        authBg1 = data.src;
+                    } else if (data.src.includes('kanan')) {
                         logoKanan = data.src;
                         //console.log('kanan', data.src);
                     } else if (data.src.includes('kiri')) {

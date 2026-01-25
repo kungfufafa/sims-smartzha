@@ -2,6 +2,18 @@
     <div class="info-box bg-transparent shadow-none">
         <?php
         $logo_app = isset($setting->logo_kanan) && $setting->logo_kanan != null && file_exists($setting->logo_kanan) ? base_url() . $setting->logo_kanan : base_url() . 'assets/img/favicon.png';
+        $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
+        $login_allow_choose = $login_mode === '2';
+        $login_label = $login_allow_choose ? 'User memilih mode login' : ($login_mode === '1' ? 'Login CBT' : 'Login Elearning & CBT');
+        $login_default = $login_mode === '1' ? '1' : '0';
+        $use_custom_auth_bg = !empty($setting->auth_bg_1);
+        $auth_images = $use_custom_auth_bg
+            ? [base_url() . $setting->auth_bg_1]
+            : [
+                base_url("/assets/img/wall1.jpg"),
+                base_url("/assets/img/wall2.png"),
+                base_url("/assets/img/wall3.jpg"),
+            ];
         ?>
         <img src="<?= $logo_app ?>" width="60" height="60">
         <div class="info-box-content ml-2" style="text-shadow: 1px 1px 2px #000000">
@@ -11,9 +23,9 @@
     </div>
 
     <div class="slideshow-container">
-        <div class="slide" style="background-image: url('<?= base_url("/assets/img/wall1.jpg") ?>');"></div>
-        <div class="slide" style="background-image: url('<?= base_url("/assets/img/wall2.png") ?>');"></div>
-        <div class="slide" style="background-image: url('<?= base_url("/assets/img/wall3.jpg") ?>');"></div>
+        <?php foreach ($auth_images as $image) : ?>
+            <div class="slide" style="background-image: url('<?= $image ?>');"></div>
+        <?php endforeach; ?>
     </div>
 
     <div class="container-fluid h-100">
@@ -54,10 +66,13 @@
                         </div>
                         <div class="row">
                             <div class="col-8">
-                                <select class="form-control" id="cbt-only" name="cbt-only">
-                                    <option value="1">Login CBT</option>
-                                    <option value="0">Login Elearning & CBT</option>
+                                <select class="form-control" id="cbt-only" name="cbt-only" <?= $login_allow_choose ? '' : 'disabled' ?>>
+                                    <option value="1" <?= $login_default === '1' ? 'selected' : '' ?>>Login CBT</option>
+                                    <option value="0" <?= $login_default === '0' ? 'selected' : '' ?>>Login Elearning & CBT</option>
                                 </select>
+                                <!-- <small class="form-text text-muted">
+                                    <?= $login_allow_choose ? 'Pilih mode login sesuai kebutuhan.' : 'Mode login: ' . $login_label . ' (diatur admin).' ?>
+                                </small> -->
                                 <!--
                                 <div class="icheck-cyan">
                                     <input type='checkbox' id="cbt-only" name='cbt-only'
@@ -82,6 +97,8 @@
 
 <script type="text/javascript">
     let base_url = '<?=base_url();?>';
+    const loginModeSetting = <?= json_encode($login_mode) ?>;
+    const allowLoginChoose = loginModeSetting === '2';
     const slides = document.querySelectorAll('.slide');
     let currentSlide = 0;
 
@@ -102,12 +119,22 @@
     // Show the first slide initially
     showSlide(currentSlide);
 
-    // Change slides every 5 seconds
-    setInterval(nextSlide, 10000);
+    if (slides.length > 1) {
+        // Change slides every 10 seconds
+        setInterval(nextSlide, 10000);
+    }
 
     $(document).ready(function(){
-        const isLogin = localStorage.getItem('garudaCBT.login')
-        $('#cbt-only').val(isLogin || '0')
+        const storedLoginMode = localStorage.getItem('garudaCBT.login');
+        const validStored = storedLoginMode === '1' || storedLoginMode === '0';
+        const resolvedMode = allowLoginChoose ? (validStored ? storedLoginMode : '0') : loginModeSetting;
+        localStorage.setItem('garudaCBT.login', resolvedMode);
+        $('#cbt-only').val(resolvedMode);
+        if (allowLoginChoose) {
+            $('#cbt-only').on('change', function () {
+                localStorage.setItem('garudaCBT.login', $(this).val());
+            });
+        }
 
         $('form#login input').on('change', function(){
             $(this).parent().removeClass('has-error');
@@ -124,8 +151,8 @@
             var btnsubmit = $('#submit');
             btnsubmit.attr('disabled', 'disabled').val('Wait...');
 
-            const cbtOnly = $('#cbt-only').val()
-            localStorage.setItem('garudaCBT.login', cbtOnly)
+            const submitMode = allowLoginChoose ? $('#cbt-only').val() : loginModeSetting;
+            localStorage.setItem('garudaCBT.login', submitMode);
 
             $.ajax({
                 url: $(this).attr('action'),
@@ -138,8 +165,7 @@
                     if(data.success){
                         infobox.addClass('info-box align-items-center justify-content-center bg-gradient-success').text('Login Sukses');
 
-                        const isLogin = localStorage.getItem('garudaCBT.login')
-                        const isCbtMode = isLogin ? isLogin === '1' : false
+                        const isCbtMode = submitMode === '1';
                         if (data.role === '0') {
                             infobox.addClass('info-box align-items-center justify-content-center bg-gradient-danger').text('Anda tidak diizinkan!');
                         } else {

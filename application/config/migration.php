@@ -70,7 +70,7 @@ $config['migration_auto_latest'] = TRUE;
 | be upgraded / downgraded to.
 |
 */
-$config['migration_version'] = 20250919000000;
+$config['migration_version'] = 20250921000000;
 
 /*
 |--------------------------------------------------------------------------
