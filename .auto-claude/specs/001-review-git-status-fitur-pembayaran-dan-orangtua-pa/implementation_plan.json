@@ -55,7 +55,8 @@
             "type": "manual",
             "instructions": "Document workflow: Admin creates bill → Parent uploads proof → Admin verifies → Payment recorded"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "CRITICAL BLOCKER CONFIRMED: Payment workflow cannot be traced because Pembayaran.php and Orangtua.php controllers DO NOT exist. Expected database tables (data_tagihan, data_pembayaran, master_jenis_pembayaran) also NOT FOUND. Documentation created at subtask-1-3-payment-workflow.md with expected workflow based on spec description. This is a continuation of the blocker from subtask-1-1 and subtask-1-2."
         },
         {
           "id": "subtask-1-4",
@@ -450,5 +451,5 @@
   "status": "in_progress",
   "planStatus": "in_progress",
   "blocker_reason": "Source code files for pembayaran and orangtua features not found in worktree or smartzha/main branch",
-  "updated_at": "2026-01-26T23:49:47.833Z"
+  "updated_at": "2026-01-26T23:51:53.751Z"
 }
