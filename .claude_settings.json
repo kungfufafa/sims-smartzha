@@ -1,0 +1,39 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Read(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Write(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Edit(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Glob(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Grep(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Read(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/.auto-claude/specs/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Write(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/.auto-claude/specs/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Edit(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/worktrees/tasks/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/.auto-claude/specs/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/**)",
+      "Read(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/**)",
+      "Write(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/**)",
+      "Edit(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/**)",
+      "Glob(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/**)",
+      "Grep(/Users/apriansyahrs/Documents/Code/sims-smartzha/.auto-claude/**)",
+      "Bash(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__context7__resolve-library-id(*)",
+      "mcp__context7__get-library-docs(*)",
+      "mcp__graphiti-memory__search_nodes(*)",
+      "mcp__graphiti-memory__search_facts(*)",
+      "mcp__graphiti-memory__add_episode(*)",
+      "mcp__graphiti-memory__get_episodes(*)",
+      "mcp__graphiti-memory__get_entity_edge(*)"
+    ]
+  }
+}

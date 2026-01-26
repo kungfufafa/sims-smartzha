@@ -26,3 +26,6 @@ application/logs/*
 /bower_components/
 
 .DS_Store
+
+# Auto Claude data directory
+.auto-claude/
