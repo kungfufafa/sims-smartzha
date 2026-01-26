@@ -72,7 +72,8 @@
             "type": "manual",
             "instructions": "Document workflow: Admin creates parent → Link to student → Parent can log in and view children's data"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "CRITICAL BLOCKER CONFIRMED: Parent management workflow cannot be traced because Dataorangtua.php controller and Orangtua_model.php model DO NOT exist. Expected database tables (master_orangtua) and columns (master_siswa.id_orangtua, groups.role_id=4) also NOT FOUND. Documentation created at subtask-1-4-parent-workflow.md with expected workflow based on spec description and existing patterns (Datasiswa.php, Auth_model.php). This is a continuation of the blocker from subtask-1-1, subtask-1-2, and subtask-1-3."
         }
       ]
     },
@@ -451,5 +452,5 @@
   "status": "in_progress",
   "planStatus": "in_progress",
   "blocker_reason": "Source code files for pembayaran and orangtua features not found in worktree or smartzha/main branch",
-  "updated_at": "2026-01-26T23:51:53.751Z"
+  "updated_at": "2026-01-26T23:55:20.376Z"
 }
