@@ -1221,7 +1221,7 @@ CREATE TABLE `migrations` (
 --
 
 INSERT INTO `migrations` (`version`) VALUES
-(20250919000000);
+(20250921000000);
 
 -- --------------------------------------------------------
 
