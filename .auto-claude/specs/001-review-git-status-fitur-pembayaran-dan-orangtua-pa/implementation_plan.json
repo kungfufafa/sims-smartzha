@@ -1,0 +1,453 @@
+{
+  "feature": "Review Git Status Fitur Pembayaran dan Orangtua",
+  "workflow_type": "investigation",
+  "workflow_rationale": "The task is to REVIEW existing uncommitted code for code pattern consistency and real-world scenario alignment, not to implement new features. This requires systematic investigation into code quality, security vulnerabilities, architectural compliance, and domain logic validation.",
+  "phases": [
+    {
+      "id": "phase-1-reproduce",
+      "name": "Reproduce Phase",
+      "type": "investigation",
+      "description": "Examine all uncommitted files, understand the current state of pembayaran and orangtua features, and document what has been implemented",
+      "depends_on": [],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-1-1",
+          "description": "List and catalog all uncommitted files from git status",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Confirm list of uncommitted files matches: Dataorangtua.php, Orangtua.php, Pembayaran.php, Orangtua_model.php, Pembayaran_model.php, 2 migrations, and view directories"
+          },
+          "status": "completed",
+          "notes": "CRITICAL BLOCKER: Expected files (Dataorangtua.php, Orangtua.php, Pembayaran.php, models, migrations, views) NOT FOUND in this worktree or smartzha/main branch. Catalog created at .auto-claude/specs/001-review-git-status-fitur-pembayaran-dan-orangtua-pa/catalog-uncommitted-files.md"
+        },
+        {
+          "id": "subtask-1-2",
+          "description": "Review database migrations for table structure and constraints",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/migrations/*.php"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Document table structures: master_orangtua, master_jenis_pembayaran, data_tagihan, data_pembayaran, and master_siswa.id_orangtua column"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-1-3",
+          "description": "Trace the complete payment workflow from bill generation to verification",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/controllers/Pembayaran.php",
+            "application/controllers/Orangtua.php"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Document workflow: Admin creates bill → Parent uploads proof → Admin verifies → Payment recorded"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-1-4",
+          "description": "Trace the parent management workflow from registration to student linking",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/controllers/Dataorangtua.php",
+            "application/models/Orangtua_model.php"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Document workflow: Admin creates parent → Link to student → Parent can log in and view children's data"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-2-investigate",
+      "name": "Investigate Phase - Code Pattern Review",
+      "type": "investigation",
+      "description": "Analyze code for pattern compliance with existing codebase conventions",
+      "depends_on": [
+        "phase-1-reproduce"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-2-1",
+          "description": "Review controller patterns: MY_Controller inheritance, constructor auth checks, model loading",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/core/MY_Controller.php",
+            "application/controllers/Dashboard.php"
+          ],
+          "expected_output": "Document which controllers follow the pattern correctly and which have issues",
+          "verification": {
+            "type": "manual",
+            "instructions": "Check: parent::__construct() called, auth check present, models loaded in constructor"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-2",
+          "description": "Review model patterns: Query Builder usage, method naming conventions",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/models/Master_model.php",
+            "application/models/Auth_model.php"
+          ],
+          "expected_output": "Document any direct SQL queries in models that should use Query Builder",
+          "verification": {
+            "type": "manual",
+            "instructions": "Check for proper use of $this->db->select(), from(), where(), get() patterns"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-3",
+          "description": "Review view rendering: correct role_id usage in render_view() calls",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/core/MY_Controller.php"
+          ],
+          "expected_output": "Document any incorrect role_id values (should be 1 for Admin/TU, 4 for Orangtua)",
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify all render_view() calls use correct role_id"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-2-4",
+          "description": "Review authorization patterns: proper auth checks and redirects",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/models/Auth_model.php"
+          ],
+          "expected_output": "Document any empty authorization bodies or missing redirects",
+          "verification": {
+            "type": "manual",
+            "instructions": "Check Pembayaran.php:12-14 for empty authorization body"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-3-investigate",
+      "name": "Investigate Phase - Security Review",
+      "type": "investigation",
+      "description": "Identify security vulnerabilities including CSRF, file handling, authorization bypass",
+      "depends_on": [
+        "phase-2-investigate"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-3-1",
+          "description": "Review file upload security in Orangtua.php:106 (file naming, MIME validation)",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "expected_output": "Document weak file hashing issue - uses predictable inputs instead of random_bytes()",
+          "verification": {
+            "type": "manual",
+            "instructions": "Check if hash() with predictable inputs is used instead of random_bytes()"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-3-2",
+          "description": "Review CSRF protection on delete operations",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/config/config.php"
+          ],
+          "expected_output": "Document whether delete operations properly use CSRF tokens (global CSRF is enabled)",
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify forms include csrf_token and global CSRF is enabled"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-3-3",
+          "description": "Review input validation and sanitization",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "expected_output": "Document any missing input validation or XSS prevention",
+          "verification": {
+            "type": "manual",
+            "instructions": "Check for proper use of $this->input->post() with XSS filtering"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-3-4",
+          "description": "Review authorization bypass possibilities",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "expected_output": "Document any authorization checks that can be bypassed",
+          "verification": {
+            "type": "manual",
+            "instructions": "Check for any operations that lack proper ownership verification"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-4-investigate",
+      "name": "Investigate Phase - Real-World Scenario Validation",
+      "type": "investigation",
+      "description": "Assess payment and parent workflows against real-world educational institution requirements",
+      "depends_on": [
+        "phase-3-investigate"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-4-1",
+          "description": "Validate payment workflow: bill generation → upload → verification → recording",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/controllers/Pembayaran.php",
+            "application/controllers/Orangtua.php"
+          ],
+          "expected_output": "Document gaps in payment workflow (e.g., rejection handling, re-upload capability)",
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify all workflow steps exist and status transitions are valid"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-2",
+          "description": "Validate parent management workflow: registration → linking → portal access",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/controllers/Dataorangtua.php",
+            "application/models/Orangtua_model.php"
+          ],
+          "expected_output": "Document any gaps in parent registration and student linking process",
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify parents can register, students can be linked, parents can log in"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-3",
+          "description": "Identify database constraints and real-world limitations",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "application/migrations/*.php"
+          ],
+          "expected_output": "Document: single parent limitation, no partial payments, no cascade delete, orphaned record risks",
+          "verification": {
+            "type": "manual",
+            "instructions": "Review schema for constraints that don't match real-world needs"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-4-4",
+          "description": "Identify missing features for real-world completeness",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "expected_output": "Document missing features: payment notifications, partial payments, late fees, installments, export functionality",
+          "verification": {
+            "type": "manual",
+            "instructions": "Compare implementation against real-world educational payment systems"
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "phase-5-integrate",
+      "name": "Integration Phase - Document Findings",
+      "type": "integration",
+      "description": "Compile all findings into a comprehensive review document with severity levels and recommendations",
+      "depends_on": [
+        "phase-4-investigate"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-5-1",
+          "description": "Compile security findings with severity levels (Critical/High/Medium/Low)",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/CODE_REVIEW_SECURITY.md"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Review document for completeness: all security issues documented with severity and remediation"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-5-2",
+          "description": "Compile architectural violations and pattern inconsistencies",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/CODE_REVIEW_ARCHITECTURE.md"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Review document for completeness: all violations documented with references to correct patterns"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-5-3",
+          "description": "Compile real-world scenario gaps and recommendations",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/CODE_REVIEW_REAL_WORLD.md"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Review document for completeness: all gaps documented with impact and priority"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-5-4",
+          "description": "Create summary review document with actionable recommendations",
+          "service": "backend",
+          "files_to_modify": [],
+          "files_to_create": [
+            "docs/CODE_REVIEW_SUMMARY.md"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Review document for: executive summary, priority fix list, backlog items, acceptance recommendation"
+          },
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_phases": 5,
+    "total_subtasks": 20,
+    "services_involved": [
+      "backend"
+    ],
+    "parallelism": {
+      "max_parallel_phases": 1,
+      "parallel_groups": [],
+      "recommended_workers": 1,
+      "speedup_estimate": "Sequential execution required for investigation workflow"
+    },
+    "startup_command": "source auto-claude/.venv/bin/activate && python auto-claude/run.py --spec 001 --parallel 1"
+  },
+  "verification_strategy": {
+    "risk_level": "medium",
+    "skip_validation": false,
+    "test_creation_phase": "post_investigation",
+    "test_types_required": [],
+    "security_scanning_required": false,
+    "staging_deployment_required": false,
+    "acceptance_criteria": [
+      "All uncommitted files reviewed and cataloged",
+      "Code pattern violations documented",
+      "Security vulnerabilities identified with severity levels",
+      "Real-world scenario gaps documented",
+      "Actionable recommendations provided"
+    ],
+    "verification_steps": [
+      {
+        "name": "Document Review",
+        "command": "ls -la docs/CODE_REVIEW_*.md",
+        "expected_outcome": "4 review documents created: SECURITY.md, ARCHITECTURE.md, REAL_WORLD.md, SUMMARY.md",
+        "type": "command",
+        "required": true,
+        "blocking": false
+      }
+    ],
+    "reasoning": "Investigation workflow produces documentation, not code. No test execution required. Verification is manual review of produced documents."
+  },
+  "qa_acceptance": {
+    "unit_tests": {
+      "required": false,
+      "commands": [],
+      "minimum_coverage": null
+    },
+    "integration_tests": {
+      "required": false,
+      "commands": [],
+      "services_to_test": []
+    },
+    "e2e_tests": {
+      "required": false,
+      "commands": [],
+      "flows": []
+    },
+    "browser_verification": {
+      "required": false,
+      "pages": []
+    },
+    "database_verification": {
+      "required": false,
+      "checks": []
+    },
+    "document_review": {
+      "required": true,
+      "documents": [
+        "docs/CODE_REVIEW_SECURITY.md",
+        "docs/CODE_REVIEW_ARCHITECTURE.md",
+        "docs/CODE_REVIEW_REAL_WORLD.md",
+        "docs/CODE_REVIEW_SUMMARY.md"
+      ]
+    }
+  },
+  "qa_signoff": null,
+  "status": "blocked",
+  "planStatus": "blocked",
+  "blocker_reason": "Source code files for pembayaran and orangtua features not found in worktree or smartzha/main branch",
+  "updated_at": "2026-01-27T00:00:00.000Z"
+}
