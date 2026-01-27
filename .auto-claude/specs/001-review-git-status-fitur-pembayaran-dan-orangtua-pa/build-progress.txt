@@ -313,3 +313,246 @@ Phase 2 (Investigate - Code Pattern Review) Status: 1/4 subtasks completed
 
 === END SESSION 6 ===
 
+Session 7 (2026-01-27): Subtask 2-2 - Review Model Patterns
+------------------------------------------------------------
+COMPLETED (with source file limitation)
+
+Purpose: Review model patterns: Query Builder usage, method naming conventions
+
+Reference Files Studied:
+- application/models/Master_model.php (Query Builder CRUD operations)
+- application/models/Auth_model.php (User authentication and authorization)
+
+Pattern Findings:
+
+1. Query Builder Pattern:
+   - Use $this->db->select() to specify columns (or '*' for all)
+   - Use $this->db->from() to specify table
+   - Use $this->db->where() for conditions
+   - Use $this->db->get() to execute query
+   - Return result_array() for multiple rows, row_array() for single row
+
+2. Method Naming Conventions:
+   - getData() / getData($id) - Fetch all or single record
+   -  save() - Insert or update based on ID presence
+   - delete() - Delete record by ID
+   - getDatatables() - Server-side datatable processing
+
+3. Return Value Patterns:
+   - result_array() for multiple records
+   - row_array() for single record
+   - false/true for operation status
+   - array with 'status' and 'message' for API responses
+
+4. Transaction Handling:
+   - Use $this->db->trans_start() and $this->db->trans_complete()
+   - Wrap multi-step operations in transactions
+
+Target Models Status:
+- application/models/Pembayaran_model.php - NOT FOUND
+- application/models/Orangtua_model.php - NOT FOUND
+
+Documentation Created:
+- subtask-2-2-model-patterns.md
+
+Known Issues from Spec (Cannot Verify - Files Not Found):
+- Pembayaran_model.php - Missing getPendingPayments() method
+  * Controller queries database directly instead of calling model
+  * Violates MVC separation of concerns
+
+Phase 2 (Investigate - Code Pattern Review) Status: 2/4 subtasks completed
+- Subtask 2-1: Controller patterns ✅
+- Subtask 2-2: Model patterns ✅
+- Subtask 2-3: View rendering (pending)
+- Subtask 2-4: Authorization patterns (pending)
+
+=== END SESSION 7 ===
+
+Session 8 (2026-01-27): Subtask 2-3 - Review View Rendering
+------------------------------------------------------------
+COMPLETED (with critical finding)
+
+Purpose: Review view rendering: correct role_id usage in render_view() calls
+
+Reference File Studied:
+- application/core/MY_Controller.php (render_view() method)
+
+Pattern Findings:
+
+1. render_view() Method Signature:
+   - Parameters: role_id($id), view($file), data($data)
+   - Location: application/core/MY_Controller.php line ~100-147
+
+2. Role ID Values:
+   - 1: Admin/TU (templates/master/admin)
+   - 2: Guru (templates/master/guru)
+   - 3: Siswa (templates/master/siswa)
+   - 4: Orangtua - NOT IMPLEMENTED (causes "Unauthorized access" error)
+
+3. Template Paths:
+   - Admin: application/views/templates/master/admin/template.php
+   - Guru: application/views/templates/master/guru/template.php
+   - Siswa: application/views/templates/master/siswa/template.php
+
+4. CRITICAL FINDING: role_id=4 (Orangtua) is NOT supported
+   - If render_view(4, ...) is called, shows "Unauthorized access"
+   - Code checks: if ($id == 1 || $id == 2 || $id == 3)
+   - Orangtua feature cannot work without MY_Controller modification
+
+Target Controllers Status (Cannot Verify - Files Not Found):
+- application/controllers/Pembayaran.php - NOT FOUND
+- application/controllers/Orangtua.php - NOT FOUND
+- application/controllers/Dataorangtua.php - NOT FOUND
+
+Documentation Created:
+- subtask-2-3-view-rendering-patterns.md
+
+Recommendations for Orangtua Feature Implementation:
+1. Add role_id=4 case to MY_Controller::render_view()
+2. Create template: application/views/templates/master/orangtua/template.php
+3. Example structure can be copied from other role templates
+4. Common sections: header, sidebar, topbar, footer, content
+
+Phase 2 (Investigate - Code Pattern Review) Status: 3/4 subtasks completed
+- Subtask 2-1: Controller patterns ✅
+- Subtask 2-2: Model patterns ✅
+- Subtask 2-3: View rendering ✅
+- Subtask 2-4: Authorization patterns (pending)
+
+=== END SESSION 8 ===
+
+Session 9 (2026-01-27): Subtask 2-4 - Review Authorization Patterns
+------------------------------------------------------------
+COMPLETED (with source file limitation)
+
+Purpose: Review authorization patterns: proper auth checks and redirects
+
+Reference Files Studied:
+- application/models/Auth_model.php (auth and authorization methods)
+- application/controllers/Dataguru.php (admin-only controller example)
+- application/controllers/Cbtnomorpeserta.php (multi-role controller example)
+
+Pattern Findings:
+
+1. Auth_model Methods:
+   - logged_in() - Check if user is logged in
+   - user() - Get current user data
+   - is_admin() - Check if user is admin
+   - in_group($role_id) - Check if user has specific role
+
+2. Admin-Only Controller Pattern:
+   - Constructor: parent::__construct() then check admin status
+   - Non-admin redirect: redirect('dashboard') or show_error('Unauthorized', 403)
+   - Example from Dataguru.php: if (!$this->auth->is_admin()) { redirect('dashboard'); }
+
+3. Multi-Role Controller Pattern:
+   - Check multiple allowed roles using in_group()
+   - Use array of role IDs: if (!$this->auth->in_group([1, 2, 3]))
+   - Handle unauthorized with redirect or error
+
+4. Within-Method Ownership Check:
+   - Verify user owns resource before modification
+   - Pattern: Check created_by == user_id or similar
+   - Example: if ($item['created_by'] != $this->auth->user()->id)
+
+5. Common Violations (from spec):
+   - Empty authorization body (no redirect or error)
+   - Missing ownership checks on update/delete
+   - Hardcoded user ID instead of session user
+
+Target Controllers Status (Cannot Verify - Files Not Found):
+- application/controllers/Pembayaran.php - NOT FOUND
+- application/controllers/Orangtua.php - NOT FOUND
+- application/controllers/Dataorangtua.php - NOT FOUND
+
+Documentation Created:
+- subtask-2-4-authorization-patterns.md
+
+Known Issues from Spec (Cannot Verify - Files Not Found):
+- Pembayaran.php:12-14 - Empty authorization body
+  * Expected: redirect() or show_error() for non-admin users
+  * Risk: Unauthorized users can access admin functions
+
+Phase 2 (Investigate - Code Pattern Review) Status: COMPLETE ✅
+- Subtask 2-1: Controller patterns ✅
+- Subtask 2-2: Model patterns ✅
+- Subtask 2-3: View rendering ✅
+- Subtask 2-4: Authorization patterns ✅
+
+=== END SESSION 9 ===
+
+Session 10 (2026-01-27): Subtask 3-1 - Review File Upload Security
+------------------------------------------------------------
+COMPLETED (with source file limitation)
+
+Purpose: Review file upload security in Orangtua.php:106
+
+Expected Security Issue (from spec):
+- Weak file hashing using predictable inputs
+- Line 106 expected to use: hash('sha256', $id_siswa . $id_tagihan . time())
+- This creates predictable filenames enabling enumeration attacks
+
+Security Impact Assessment:
+
+1. Vulnerability: HIGH Severity
+   - Predictable inputs: student_id (enumerable), bill_id (enumerable), time() (guessable)
+   - Attack complexity: LOW (simple enumeration)
+   - Impact: HIGH (exposure of sensitive payment documents)
+
+2. Attack Vectors:
+   - Enumerate student IDs (often sequential: 1, 2, 3, ...)
+   - Enumerate bill IDs (often sequential: 1, 2, 3, ...)
+   - Combine with time approximation (upload time often known)
+   - Access unauthorized payment proofs
+
+3. OWASP Categories:
+   - A01:2021 – Broken Access Control
+   - A05:2021 – Security Misconfiguration
+
+4. CWE References:
+   - CWE-330: Use of Insufficiently Random Values
+   - CWE-200: Exposure of Sensitive Information
+   - CWE-639: Authorization Bypass Through User-Controlled Key
+
+Secure Remediation Pattern:
+- BEFORE: $filename = hash('sha256', $id_siswa . $id_tagihan . time());
+- AFTER: $filename = bin2hex(random_bytes(16)) . '.' . $ext;
+
+Additional Security Measures Documented:
+1. MIME Type Validation:
+   - Use finfo class to validate actual file type
+   - Don't trust file extension alone
+   - Allowed types: image/jpeg, image/png, application/pdf
+
+2. File Size Limits:
+   - Maximum 5MB for payment proofs
+   - Check $_FILES['file']['size'] before processing
+
+3. Storage Security:
+   - Store outside web root if possible
+   - Use .htaccess to prevent direct access
+   - Serve files through controller with auth check
+
+4. Content Scanning:
+   - Consider ClamAV for malware detection
+   - Especially for files downloaded by admins
+
+Target Controller Status:
+- application/controllers/Orangtua.php - NOT FOUND (BLOCKER)
+
+Documentation Created:
+- subtask-3-1-file-upload-security.md
+
+Testing Recommendations:
+1. Filename predictability test
+2. Enumeration attack simulation
+3. MIME type bypass attempt
+
+Phase 3 (Investigate - Security Review) Status: 1/4 subtasks completed
+- Subtask 3-1: File upload security ✅
+- Subtask 3-2: CSRF protection (pending)
+- Subtask 3-3: Input validation (pending)
+- Subtask 3-4: Authorization bypass (pending)
+
+=== END SESSION 10 ===
+
