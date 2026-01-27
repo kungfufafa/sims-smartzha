@@ -203,7 +203,9 @@
             "type": "manual",
             "instructions": "Verify forms include csrf_token and global CSRF is enabled"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "CSRF protection review documented in subtask-3-2-csrf-protection-review.md. Global CSRF protection is ENABLED (csrf_protection=TRUE) with proper configuration. Documented: form_open() helper automatically includes CSRF tokens, ajaxcsrf() function adds tokens to AJAX requests, no URIs excluded from checks. MEDIUM severity issue found: Datakelas.php uses GET request for delete operation (hapus method) violating HTTP best practices. Other controllers (Dataguru, Datasiswa, etc.) properly use POST. Recommendations: convert GET-based deletes to POST, ensure Pembayaran/Orangtua features follow POST pattern.",
+          "updated_at": "2026-01-27T00:30:00.000000+00:00"
         },
         {
           "id": "subtask-3-3",
@@ -462,6 +464,6 @@
   "status": "in_progress",
   "planStatus": "in_progress",
   "blocker_reason": "Source code files for pembayaran and orangtua features not found in worktree or smartzha/main branch",
-  "updated_at": "2026-01-27T00:12:30.000Z",
-  "last_updated": "2026-01-27T00:20:00.000000+00:00"
+  "updated_at": "2026-01-27T00:30:00.000000+00:00",
+  "last_updated": "2026-01-27T00:30:00.000000+00:00"
 }
