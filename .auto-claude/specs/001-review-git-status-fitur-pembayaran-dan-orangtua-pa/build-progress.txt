@@ -181,3 +181,135 @@ Documentation Created:
 
 === END SESSION 4 ===
 
+Session 5 (2026-01-27): Subtask 1-4 - Trace Parent Management Workflow
+------------------------------------------------------------
+COMPLETED (with critical blocker confirmed)
+
+Purpose: Trace the parent management workflow from registration to student linking
+
+Expected Workflow Components - ALL MISSING:
+- Dataorangtua.php controller (admin CRUD for parents) - NOT FOUND
+- Orangtua_model.php (parent data access) - NOT FOUND
+- Orangtua.php controller (parent portal) - NOT FOUND
+- master_orangtua table (parent records) - NOT FOUND
+- master_siswa.id_orangtua column (student-parent link) - NOT FOUND
+- groups.role_id=4 entry (parent role) - NOT FOUND
+
+Expected Workflow (documented based on spec and existing patterns):
+1. Admin creates parent → master_orangtua table + users table (role_id=4)
+2. Link to student → master_siswa.id_orangtua = parent_id
+3. Parent logs in → Auth.php validates role_id=4
+4. Parent views children → Query master_siswa WHERE id_orangtua = parent_id
+
+Database Schema Analysis:
+- Current groups table only has 3 roles: admin(1), guru(2), siswa(3)
+- NO role_id=4 for orangtua
+- master_siswa has informational parent fields (nama_ayah, etc.) but NO user account linkage
+- Parent information exists as text fields only, not as separate user entities
+
+Pattern Analysis (based on existing code):
+- Studied Datasiswa.php for expected CRUD pattern
+- Studied Auth_model.php for expected authentication pattern
+- Expected Dataorangtua.php to extend MY_Controller with auth checks
+- Expected Orangtua_model.php similar to Master_siswa_model.php
+
+Integration with Payment Workflow:
+- Parent views child's bills (from data_tagihan)
+- Parent uploads payment proof (to data_pembayaran)
+- Parent views payment history
+
+Real-World Gaps Identified:
+- Single parent limitation (id_orangtua is single column)
+- No self-registration for parents
+- No parent-student verification (document upload)
+- No support for both parents having separate access
+- Transfer student scenario not handled
+
+Blocker Status: CONFIRMED (continuation from subtask 1-1, 1-2, and 1-3)
+- Parent management workflow cannot be traced - source files don't exist
+- All workflow components (controllers, models, tables, roles) are missing
+- Hypothetical workflow documented for future reference
+
+Phase 1 (Reproduce) Status: COMPLETE
+- All 4 subtasks completed with consistent blocker findings
+- Source files for pembayaran and orangtua features NOT FOUND
+
+Documentation Created:
+- subtask-1-4-parent-workflow.md
+
+=== END SESSION 5 ===
+
+Session 6 (2026-01-27): Subtask 2-1 - Review Controller Patterns
+------------------------------------------------------------
+COMPLETED (with source file limitation)
+
+Purpose: Review controller patterns: MY_Controller inheritance, constructor auth checks, model loading
+
+Reference Files Studied:
+- application/core/MY_Controller.php (base controller with auth, session, default data)
+- application/controllers/Dashboard.php (example implementation)
+
+Pattern Findings:
+
+1. Class Declaration:
+   - Must extend MY_Controller (not CI_Controller directly)
+   - Must include BASEPATH security check
+
+2. Constructor Pattern:
+   - Option A: No constructor (use parent's) - RECOMMENDED
+   - Option B: Custom constructor MUST call parent::__construct() first
+   - Parent handles: database, session, auth_model, login redirect, default data
+
+3. Auth Check:
+   - Handled automatically by MY_Controller::__construct()
+   - Redirects to 'auth' if not logged in
+   - URL exceptions: 'reset_password', 'migrate'
+   - Child controllers do NOT need to duplicate auth logic
+
+4. Model Loading:
+   - Load models in methods (NOT constructor)
+   - Pattern: $this->load->model('Model_name', 'alias');
+
+5. View Rendering:
+   - Use $this->render_view($role_id, 'view/path', $data)
+   - Role IDs: 1=Admin, 2=Guru, 3=Siswa, 4=Orangtua (expected)
+
+6. JSON Response:
+   - Use $this->output_json($data)
+
+Target Controllers Status:
+- application/controllers/Pembayaran.php - NOT FOUND
+- application/controllers/Orangtua.php - NOT FOUND
+- application/controllers/Dataorangtua.php - NOT FOUND
+
+Verification Checklist Created:
+- Extends MY_Controller (not CI_Controller)
+- parent::__construct() called (if custom constructor)
+- No duplicate auth logic
+- Models loaded in methods
+- render_view() used with correct role_id
+- output_json() used for JSON responses
+
+Documentation Created:
+- subtask-2-1-controller-patterns.md
+
+Pattern Violations Documented:
+1. Extending CI_Controller directly
+2. Missing parent::__construct()
+3. Duplicate auth logic
+4. Loading models in constructor
+5. Not using render_view()
+
+Known Issue from Spec (Cannot Verify - File Not Found):
+- Pembayaran.php:12-14 - Empty authorization body
+  * This contradicts pattern (auth handled by parent)
+  * Should NOT have custom auth unless role-specific
+
+Phase 2 (Investigate - Code Pattern Review) Status: 1/4 subtasks completed
+- Subtask 2-1: Controller patterns ✅
+- Subtask 2-2: Model patterns (pending)
+- Subtask 2-3: View rendering (pending)
+- Subtask 2-4: Authorization patterns (pending)
+
+=== END SESSION 6 ===
+
