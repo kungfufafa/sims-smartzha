@@ -103,7 +103,8 @@
             "instructions": "Check: parent::__construct() called, auth check present, models loaded in constructor"
           },
           "status": "completed",
-          "notes": "Controller pattern documented in subtask-2-1-controller-patterns.md. Reference patterns studied from MY_Controller.php and Dashboard.php. Target controllers (Pembayaran.php, Orangtua.php, Dataorangtua.php) NOT FOUND - cannot verify compliance. Documentation includes expected pattern rules, verification checklist, and common violations to watch for."
+          "notes": "Controller pattern documented in subtask-2-1-controller-patterns.md. Reference patterns studied from MY_Controller.php and Dashboard.php. Target controllers (Pembayaran.php, Orangtua.php, Dataorangtua.php) NOT FOUND - cannot verify compliance. Documentation includes expected pattern rules, verification checklist, and common violations to watch for.",
+          "updated_at": "2026-01-27T00:00:58.263285+00:00"
         },
         {
           "id": "subtask-2-2",
@@ -120,7 +121,9 @@
             "type": "manual",
             "instructions": "Check for proper use of $this->db->select(), from(), where(), get() patterns"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Model patterns documented in subtask-2-2-model-patterns.md. Reference patterns studied from Master_model.php and Auth_model.php. Target models (Pembayaran_model.php, Orangtua_model.php) NOT FOUND - cannot verify compliance. Documentation includes Query Builder patterns, method naming conventions, return value patterns, and verification checklist.",
+          "updated_at": "2026-01-27T00:02:00.000000+00:00"
         },
         {
           "id": "subtask-2-3",
@@ -453,5 +456,6 @@
   "status": "in_progress",
   "planStatus": "in_progress",
   "blocker_reason": "Source code files for pembayaran and orangtua features not found in worktree or smartzha/main branch",
-  "updated_at": "2026-01-26T23:58:59.068Z"
+  "updated_at": "2026-01-27T00:01:48.736Z",
+  "last_updated": "2026-01-27T00:00:58.263305+00:00"
 }
