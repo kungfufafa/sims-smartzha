@@ -68,7 +68,7 @@
                 </div>
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="text" class="form-control" name="password" required>
+                    <input type="password" class="form-control" name="password" required>
                 </div>
                 <div class="form-group">
                     <label for="email">Email</label>
@@ -182,10 +182,19 @@
         
         $('#search_siswa').select2({
             placeholder: 'Cari Siswa...',
+            dropdownParent: $('#modalAnak'),
+            minimumInputLength: 1,
             ajax: {
                 url: '<?= base_url('dataorangtua/searchSiswa') ?>',
                 dataType: 'json',
                 delay: 250,
+                data: function (params) {
+                    var query = { q: params.term || '' };
+                    if ($.ajaxSettings && $.ajaxSettings.data) {
+                        query = $.extend({}, $.ajaxSettings.data, query);
+                    }
+                    return query;
+                },
                 processResults: function (data) {
                     return {
                         results: data

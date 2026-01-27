@@ -38,7 +38,7 @@
                     <div class="form-group row">
                         <label for="password" class="col-sm-3 col-form-label">Password (Biarkan kosong jika tidak diganti)</label>
                          <div class="col-sm-9">
-                            <input type="text" class="form-control" name="password" placeholder="Password Baru">
+                             <input type="password" class="form-control" name="password" placeholder="Password Baru">
                          </div>
                     </div>
                      <div class="form-group row">
