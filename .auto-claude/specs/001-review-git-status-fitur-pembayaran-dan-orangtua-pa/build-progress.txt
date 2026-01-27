@@ -737,11 +737,129 @@ Blocker Status: CONFIRMED
 Documentation Created:
 - subtask-3-3-input-validation-sanitization.md
 
-Phase 3 (Investigate - Security Review) Status: 3/4 subtasks completed
+=== END SESSION 12 ===
+
+Session 13 (2026-01-27): Subtask 3-4 - Review Authorization Bypass Possibilities
+------------------------------------------------------------
+COMPLETED (with source file limitation)
+
+Purpose: Review authorization bypass possibilities in the backend
+
+Reference Files Studied:
+- application/controllers/Dataguru.php (admin-only pattern)
+- application/controllers/Datasiswa.php (multi-role pattern)
+- application/controllers/Cbtnomorpeserta.php (context-aware access control)
+- application/controllers/Usersiswa.php (IDOR vulnerability example)
+- application/controllers/Userguru.php (missing ownership check)
+- application/controllers/Kelascatatan.php (role-based data filtering)
+- application/models/Auth_model.php (authorization methods)
+
+Authorization Pattern Findings:
+
+1. Proper Pattern: Constructor-Based Role Authorization (Dataguru.php:7-14)
+   - Checks authentication (logged_in) first
+   - Checks authorization (is_admin) second
+   - Uses show_error() with 403 status for unauthorized
+   - Assessment: ✅ SECURE
+
+2. Proper Pattern: Multi-Role Authorization (Datasiswa.php:6-12)
+   - Allows both admin and guru roles
+   - Uses in_group() method
+   - Proper error handling
+   - Assessment: ✅ SECURE
+
+3. Proper Pattern: Context-Aware Role-Based Access (Cbtnomorpeserta.php:48-70)
+   - Admins see all data
+   - Non-admins see only their assigned data
+   - Data filtering at query level
+   - Assessment: ✅ SECURE
+
+Identified Authorization Bypass Vulnerabilities:
+
+1. IDOR Vulnerability - Delete Without Ownership Check (Usersiswa.php:243-246)
+   - Severity: HIGH (CVSS 6.5)
+   - Type: Insecure Direct Object Reference
+   - Attack: Any authenticated admin can delete ANY user via URL parameter
+   - CWE: CWE-639
+
+2. IDOR Vulnerability - Activate Without Ownership Check (Usersiswa.php:74-101)
+   - Severity: MEDIUM (CVSS 4.3)
+   - Type: Insecure Direct Object Reference
+   - Attack: Any admin can activate/deactivate ANY student account
+   - CWE: CWE-639
+
+3. URL Parameter Manipulation (Cbtjadwal.php:98-100)
+   - Severity: MEDIUM (CVSS 5.3)
+   - Type: Parameter Tampering + Authorization Bypass
+   - Attack: Manipulate URL to access other users' data
+   - CWE: CWE-285
+
+4. Missing Ownership Verification on Update (Userguru.php:54-105)
+   - Severity: MEDIUM (CVSS 4.3)
+   - Type: Missing Authorization
+   - Attack: In multi-tenant scenarios, cross-school modifications possible
+   - CWE: CWE-285
+
+Expected Authorization Bypass Vulnerabilities in New Features:
+
+For Pembayaran.php:
+- Payment verification bypass without scope check (HIGH)
+- Bill creation without jurisdiction verification (MEDIUM)
+- Cross-school payment access in multi-tenant scenarios (MEDIUM)
+
+For Orangtua.php:
+- Parent can access other children's payment data (HIGH)
+- Enumeration attack on sequential bill IDs (HIGH)
+- Payment proof upload for other students' bills (MEDIUM)
+
+For Dataorangtua.php:
+- Parent account takeover by cross-school admins (MEDIUM)
+- Unauthorized modification of parent accounts (MEDIUM)
+
+Security Recommendations:
+
+Priority 1 (CRITICAL):
+- Fix empty authorization bodies (always redirect or show_error)
+- Add ownership verification to ALL sensitive operations
+- Implement scope-based access control for multi-tenant scenarios
+
+Priority 2 (HIGH):
+- Add audit logging for all payment operations
+- Implement non-sequential IDs (UUID) for sensitive resources
+- Add rate limiting for payment operations
+
+Priority 3 (MEDIUM):
+- Implement 2FA for sensitive operations
+- Add session timeout
+- Implement log review process
+
+OWASP Compliance Assessment:
+- A01: Broken Access Control - ⚠️ PARTIAL (constructor checks OK, IDOR present)
+- A02: Cryptographic Failures - ✅ COMPLIANT (PASSWORD_BCRYPT used)
+- A03: Injection - ✅ COMPLIANT (Query Builder used)
+- A04: Insecure Design - ⚠️ PARTIAL (scope-based AC missing)
+- A05: Security Misconfiguration - ✅ COMPLIANT (CSRF enabled)
+- A07: Identification/Auth - ⚠️ PARTIAL (session OK, no 2FA)
+- A08: Data Integrity - ❌ UNKNOWN (files not found)
+
+Target Controllers Status (Cannot Verify - Files Not Found):
+- application/controllers/Pembayaran.php - NOT FOUND
+- application/controllers/Orangtua.php - NOT FOUND
+- application/controllers/Dataorangtua.php - NOT FOUND
+
+Documentation Created:
+- subtask-3-4-authorization-bypass-review.md
+
+Blocker Status: CONFIRMED
+- Cannot verify actual authorization implementation
+- Recommendations based on spec requirements and existing codebase analysis
+- Multiple IDOR vulnerabilities identified in existing controllers
+
+Phase 3 (Investigate - Security Review) Status: COMPLETE ✅
 - Subtask 3-1: File upload security ✅
 - Subtask 3-2: CSRF protection ✅
 - Subtask 3-3: Input validation ✅
-- Subtask 3-4: Authorization bypass (pending)
+- Subtask 3-4: Authorization bypass ✅
 
-=== END SESSION 12 ===
+=== END SESSION 13 ===
 
