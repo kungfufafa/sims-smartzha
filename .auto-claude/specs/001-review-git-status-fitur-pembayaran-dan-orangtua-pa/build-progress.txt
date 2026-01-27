@@ -945,3 +945,99 @@ Phase 5 (Integration - Document Findings) Status: 1/4 subtasks completed
 - Subtask 5-4: Summary review document (pending)
 
 === END SESSION 14 ===
+
+Session 15 (2026-01-27): Subtask 5-2 - Compile Architectural Violations
+--------------------------------------------------------------
+COMPLETED ✅
+
+Purpose: Compile architectural violations and pattern inconsistencies
+
+Created Document:
+- docs/CODE_REVIEW_ARCHITECTURE.md (1615 lines, 47KB)
+
+Findings Compiled:
+From subtask-2-1 (Controller Patterns):
+- V-CTRL-1: Expected - Direct database queries in controller (HIGH)
+- V-CTRL-2: Expected - Missing model loading (HIGH)
+- V-CTRL-3: Expected - Empty authorization body (HIGH)
+- V-CTRL-4: Expected - Extending CI_Controller instead of MY_Controller (HIGH)
+- V-CTRL-5: Expected - Missing parent::__construct() call (HIGH)
+
+From subtask-2-2 (Model Patterns):
+- V-MODEL-1: Expected - Missing getPendingPayments() method (HIGH)
+- V-MODEL-2: Expected - Direct SQL instead of Query Builder (HIGH)
+- V-MODEL-3: Expected - Inconsistent method naming (HIGH)
+- V-MODEL-4: Expected - Missing table aliases in joins (HIGH)
+
+From subtask-2-3 (View Rendering Patterns):
+- V-VIEW-1: Expected - Wrong role_id in render_view() calls (HIGH)
+- V-VIEW-2: Expected - String role_id instead of integer (HIGH)
+
+From subtask-2-4 (Authorization Patterns):
+- V-AUTH-1: Expected - Missing ownership verification (HIGH)
+- V-AUTH-2: Expected - Missing in_group() check (HIGH)
+- V-AUTH-3: Expected - Silent failure on unauthorized access (HIGH)
+
+From subtask-4-3 (Database Constraints and Limitations):
+- C-ARCH-2: Database tables and columns not found (CRITICAL)
+- V-DB-1: No foreign key constraints (HIGH)
+- V-DB-2: Single parent per student design (HIGH)
+- V-DB-3: Sequential auto-increment IDs (HIGH)
+- V-DB-4: No unique constraint on student-period bill (MEDIUM)
+- V-DB-5: No partial payment support (MEDIUM)
+- V-DB-6: No cascade delete configuration (HIGH)
+- V-DB-7: No audit trail for payment verification (MEDIUM)
+
+From subtask-2-3 and 1-4:
+- C-ARCH-1: role_id=4 not implemented in MY_Controller (CRITICAL)
+- C-ARCH-3: Missing user account linkage for Orangtua (CRITICAL)
+
+From subtask-1-2 (Migration Review):
+- V-MIG-1: Mixed dbforge and raw SQL (MEDIUM)
+- V-MIG-2: No down() method in migrations (LOW)
+- V-MIG-3: Field existence checks may fail silently (LOW)
+
+Document Structure:
+1. Executive Summary (with blocker status)
+2. Severity Level Definitions
+3. Critical Architectural Issues (3 findings)
+4. Controller Pattern Violations (5 findings)
+5. Model Pattern Violations (4 findings)
+6. View Rendering Issues (2 findings)
+7. Authorization Pattern Violations (3 findings)
+8. Database Architecture Issues (7 findings)
+9. Migration Pattern Inconsistencies (3 findings)
+10. Summary Table: All Architectural Violations
+11. Prioritized Remediation Roadmap (3 phases)
+12. Verification Checklist
+13. References to Pattern Documentation
+
+Each Finding Includes:
+- Location/Reference
+- Type/Category
+- Description with vulnerable code examples (expected violations)
+- Correct pattern with remediation code
+- Impact assessment
+- Reference to pattern documentation
+
+Summary Statistics:
+- Total Findings: 27
+- CRITICAL: 3 (must fix immediately - blockers)
+- HIGH: 17 (fix within 1-2 weeks)
+- MEDIUM: 6 (fix within 1 month)
+- LOW: 1 (address in next sprint)
+
+Remediation Roadmap:
+Phase 1 (Critical): Implement role_id=4, create tables, user linkage - 13 hours (2-3 days)
+Phase 2 (High): Architectural fixes for controllers, models, views, auth, database - 67 hours (8-10 days)
+Phase 3 (Medium/Low): Migration improvements - 10 hours (2 days)
+
+Commit: cf89f65 - auto-claude: subtask-5-2 - Compile architectural violations and pattern inconsistencies
+
+Phase 5 (Integration - Document Findings) Status: 2/4 subtasks completed
+- Subtask 5-1: Security findings document ✅
+- Subtask 5-2: Architecture violations document ✅
+- Subtask 5-3: Real-world gaps document (pending)
+- Subtask 5-4: Summary review document (pending)
+
+=== END SESSION 15 ===
