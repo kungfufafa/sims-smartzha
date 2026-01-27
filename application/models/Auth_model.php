@@ -368,6 +368,168 @@ class Auth_model extends CI_Model
         return $this->db->update('users', $user);
     }
 
+    public function aktifkanOrangtua($is_active, $id_orangtua) {
+        $this->db->select('a.id_orangtua, a.username, a.password, a.nama_orangtua, d.id, d.active');
+        $this->db->where('a.id_orangtua', $id_orangtua);
+        $this->db->join('users d', 'a.username=d.username', 'left');
+        $result = $this->db->get('master_orangtua a')->row();
+
+        $active = $is_active == 'aktifkan' ? '1' : '0';
+        if (!$result) {
+            return false;
+        }
+
+        // Get orangtua group_id
+        $group = $this->db->get_where('groups', ['name' => 'orangtua'])->row();
+        $group_id = $group ? $group->id : '4';
+
+        // Register user on-demand when missing (e.g., seeded parents)
+        if (empty($result->id)) {
+            $nama_parts = explode(' ', trim($result->nama_orangtua ?? ''));
+            $first_name = $nama_parts[0] ?? '';
+            $last_name = end($nama_parts);
+            if ($last_name === false || $last_name === null || $last_name === '') {
+                $last_name = $first_name;
+            }
+
+            $user_data = [
+                'username' => trim($result->username ?? ''),
+                'password' => password_hash(trim($result->password ?? ''), PASSWORD_BCRYPT),
+                'first_name' => $first_name,
+                'last_name' => $last_name
+            ];
+            $result->id = $this->register($user_data, (string) $group_id);
+            if (!$result->id) {
+                return false;
+            }
+
+            // Link back to master_orangtua for future lookups
+            $this->db->update('master_orangtua', ['id_user' => $result->id], ['id_orangtua' => $result->id_orangtua]);
+        }
+
+        $group_data = [
+            'user_id' => $result->id,
+            'group_id' => $group_id
+        ];
+        $this->db->update('users_groups', $group_data, ['user_id' => $result->id]);
+
+        if ($active == '1') {
+            $update = [
+                'username' => trim($result->username ?? ''),
+                'password' => password_hash(trim($result->password ?? ''), PASSWORD_BCRYPT),
+                'active' => $active
+            ];
+        } else {
+            $update = [
+                'active' => $active
+            ];
+        }
+        return $this->db->update('users', $update, ['id' => $result->id]);
+    }
+
+    public function aktifkanAllOrangtua($is_active) {
+        $this->db->select('a.id_orangtua, a.username, a.password, a.nama_orangtua, c.id, c.active');
+        $this->db->join('users c', 'a.username=c.username', 'left');
+        $result = $this->db->get('master_orangtua a')->result();
+
+        // Get orangtua group_id
+        $group = $this->db->get_where('groups', ['name' => 'orangtua'])->row();
+        $group_id = $group ? $group->id : '4';
+
+        $is_activate = $is_active === 'aktifkan';
+        $where = $is_activate ? '0' : '1';
+        $active = $is_activate ? '1' : '0';
+        $register_payloads = [];
+        $register_meta = [];
+        $updates = [];
+        $groups = [];
+        
+        foreach ($result as $rows) {
+            if ($rows->id == null) {
+                // Only register missing users when activating, never when deactivating.
+                if (!$is_activate) {
+                    continue;
+                }
+
+                $nama = explode(' ', trim($rows->nama_orangtua ?? ''));
+                $first_name = $nama[0] ?? '';
+                $last_name = end($nama);
+                if ($last_name === false || $last_name === null || $last_name === '') {
+                    $last_name = $first_name;
+                }
+
+                $register_payloads[] = [
+                    'username' => trim($rows->username ?? ''),
+                    'password' => password_hash(trim($rows->password ?? ''), PASSWORD_BCRYPT),
+                    'first_name' => $first_name,
+                    'last_name' => $last_name
+                ];
+                $register_meta[] = [
+                    'id_orangtua' => (int) $rows->id_orangtua,
+                    'username' => trim($rows->username ?? '')
+                ];
+                continue;
+            }
+
+            $groups[] = [
+                'user_id' => $rows->id,
+                'group_id' => $group_id
+            ];
+
+            if ($rows->active == $where) {
+                if ($active == '1') {
+                    $updates[] = [
+                        'id' => $rows->id,
+                        'username' => trim($rows->username ?? ''),
+                        'password' => password_hash(trim($rows->password ?? ''), PASSWORD_BCRYPT),
+                        'active' => $active
+                    ];
+                } else {
+                    $updates[] = [
+                        'id' => $rows->id,
+                        'active' => $active
+                    ];
+                }
+            }
+        }
+
+        $inserted = [];
+        if (!empty($register_payloads)) {
+            $inserted = $this->registerAll($register_payloads, (string) $group_id);
+
+            // Persist id_user after registration so later flows can resolve parents by user id.
+            $inserted_by_username = [];
+            foreach ($inserted as $ins) {
+                if (!empty($ins['username']) && !empty($ins['id'])) {
+                    $inserted_by_username[$ins['username']] = (int) $ins['id'];
+                }
+            }
+
+            foreach ($register_meta as $meta) {
+                $username = $meta['username'];
+                if (!isset($inserted_by_username[$username])) {
+                    continue;
+                }
+                $this->db->where('id_orangtua', $meta['id_orangtua']);
+                $this->db->where('id_user IS NULL', null, false);
+                $this->db->update('master_orangtua', ['id_user' => $inserted_by_username[$username]]);
+            }
+        }
+
+        if (!empty($groups)) {
+            $this->db->update_batch('users_groups', $groups, 'user_id');
+        }
+        if (!empty($updates)) {
+            $this->db->update_batch('users', $updates, 'id');
+        }
+
+        $total_changed = count($updates);
+        if ($is_activate) {
+            $total_changed += count($inserted);
+        }
+        return $total_changed;
+    }
+
     public function groups()
     {
         return $this->db->get('users_groups');

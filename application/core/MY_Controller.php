@@ -51,6 +51,53 @@ class MY_Controller extends CI_Controller {
             }
         }
 
+        // Guard against schema drift: if migrations are behind or required tables
+        // are missing, force the app into the /init flow before continuing.
+        $migration_exempt = ['reset_password', 'migrate', 'init', 'install', 'update', 'auth', 'logout'];
+        if (!in_array($url, $migration_exempt, true)) {
+            $this->config->load('migration');
+            $latest = (int) $this->config->item('migration_version');
+            $current = 0;
+
+            if ($this->db->table_exists('migrations') && $this->db->field_exists('version', 'migrations')) {
+                $row = $this->db->get('migrations')->first_row();
+                $current = isset($row->version) ? (int) $row->version : 0;
+            }
+
+            $required_tables = [
+                'master_orangtua',
+                'master_jenis_pembayaran',
+                'data_pembayaran',
+                'data_tagihan',
+                'setting_pembayaran',
+            ];
+            $has_missing_table = false;
+            foreach ($required_tables as $table_name) {
+                if (!$this->db->table_exists($table_name)) {
+                    $has_missing_table = true;
+                    break;
+                }
+            }
+
+            $required_fields = [
+                ['table' => 'master_siswa', 'field' => 'id_orangtua'],
+                ['table' => 'data_pembayaran', 'field' => 'id_tagihan'],
+                ['table' => 'data_pembayaran', 'field' => 'metode_pembayaran'],
+                ['table' => 'data_pembayaran', 'field' => 'keterangan'],
+            ];
+            $has_missing_field = false;
+            foreach ($required_fields as $req) {
+                if ($this->db->table_exists($req['table']) && !$this->db->field_exists($req['field'], $req['table'])) {
+                    $has_missing_field = true;
+                    break;
+                }
+            }
+
+            if (($latest > 0 && $current < $latest) || $has_missing_table || $has_missing_field) {
+                redirect('init');
+            }
+        }
+
         $tahun_sekarang = date('Y');
         $bulan_sekarang = date('n'); // 1-12
 
@@ -99,6 +146,10 @@ class MY_Controller extends CI_Controller {
             $this->load->view('members/siswa/templates/header', $data);
             $this->load->view($main_view);
             $this->load->view('members/siswa/templates/footer');
+        } elseif ($role == 4) {
+            $this->load->view('members/orangtua/templates/header', $data);
+            $this->load->view($main_view);
+            $this->load->view('members/orangtua/templates/footer');
         } else {
             show_error('Unauthorized access', 403, 'Forbidden');
         }

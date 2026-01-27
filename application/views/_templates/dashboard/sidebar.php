@@ -39,8 +39,8 @@
 </aside>
 
 <script>
-    const page = '<?= $this->uri->segment(1)?>';
-    const pageact = '<?= $this->uri->segment(2); ?>';
+    const page = <?= json_encode($this->uri->segment(1)) ?>;
+    const pageact = <?= json_encode($this->uri->segment(2)) ?>;
     const menus = [
         {
             'header': 'HOME', 'cbt': '1',
@@ -54,6 +54,7 @@
                         {'name':"Jurusan", 'link':"datajurusan", 'icon': 'fa fa-flask'},
                         {'name':"Kelas / Rombel", 'link':"datakelas", 'icon': 'fa fa-school'},
                         {'name':"Siswa", 'link':"datasiswa", 'icon': 'fa fa-users'},
+                        {'name':"Orangtua", 'link':"dataorangtua", 'icon': 'fa fa-user-friends'},
                         {'name':"Ekstrakurikuler", 'link':"dataekstra", 'icon': 'fa fa-chess'},
                         {'name':"Guru", 'link':"dataguru", 'icon': 'fa fa-chalkboard-teacher'}
                     ]
@@ -87,6 +88,19 @@
                 },
                 {
                     'name': 'Log Aktivitas', 'link': 'datalogs', 'icon': 'fas fa-clock', 'cbt': '1'
+                },
+            ]
+        },
+        {
+            'header': 'PEMBAYARAN', 'cbt': '1',
+            'menu': [
+                {
+                    'name': 'Kelola Pembayaran', 'icon': 'fas fa-money-bill-wave', 'cbt': '1',
+                    'submenu': [
+                        {'name': 'Jenis Pembayaran', 'link':"pembayaran/jenis", 'icon': 'fa fa-list'},
+                        {'name': 'Tagihan', 'link':"pembayaran/tagihan", 'icon': 'fa fa-file-invoice'},
+                        {'name': 'Transaksi', 'link':"pembayaran/transaksi", 'icon': 'fa fa-receipt'}
+                    ]
                 },
             ]
         },
@@ -131,7 +145,8 @@
                     'submenu': [
                         {'name': 'Administrator', 'link':"useradmin", 'icon': 'fas fa-cog'},
                         {'name': 'Guru', 'link':"userguru", 'icon': 'fas fa-user-tie'},
-                        {'name': 'Siswa', 'link':"usersiswa", 'icon': 'fas fa-users'}
+                        {'name': 'Siswa', 'link':"usersiswa", 'icon': 'fas fa-users'},
+                        {'name': 'Orangtua', 'link':"userorangtua", 'icon': 'fas fa-user-friends'}
                     ]
                 },
                 {

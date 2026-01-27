@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <!-- Meta Tag -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title><?= $judul ?></title>
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <?php $logo_app = $setting->logo_kiri == null ? base_url() . 'assets/img/favicon.png' : base_url() . $setting->logo_kiri; ?>
+    <link rel="shortcut icon" href="<?= $logo_app ?>" type="image/x-icon">
+
+    <!-- Required CSS -->
+    <!-- v3 -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet"
+          href="<?= base_url() ?>/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/fontawesome.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/v4-shims.min.css">
+    <!-- Ionicons -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/Ionicons/css/ionicons.min.css">
+    <!-- Select2 -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2/css/select2.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
+    <!-- multi select -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/multiselect/css/multi-select.css">
+    <!-- overlayScrollbars -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+    <!-- summernote -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/summernote/summernote-bs4.css">
+    <!-- iCheck for checkboxes and radio inputs -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2/css/select2.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
+    <!-- Toastr -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/jquery.toast.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/toastr/toastr.min.css">
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/dropify/css/dropify.min.css">
+
+    <!-- Datatables Buttons -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+
+    <!-- textarea editor -->
+    <!-- summernote -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/summernote/summernote-bs4.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/katex/katex.css">
+    <!-- /texarea editor; -->
+
+    <!-- fonts -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/poppins.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/calibri.css">
+
+    <!-- Theme style -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/adminlte.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/show.toast.css">
+    <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/plugins/fields-linker/fieldsLinker.css">
+    <link href="<?= base_url() ?>/assets/app/css/player.css" rel="stylesheet">
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+    <!-- jQuery -->
+    <script src="<?= base_url() ?>/assets/plugins/jquery/jquery.min.js"></script>
+    <!-- jQuery UI 1.11.4 -->
+    <script src="<?= base_url() ?>/assets/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="<?= base_url() ?>/assets/plugins/sweetalert2/sweetalert2.min.js"></script>
+
+    <script defer src="<?= base_url() ?>/assets/plugins/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/jquery-datetimepicker/jquery.datetimepicker.min.css">
+    <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/app/css/new-upload.css">
+
+    <style>
+        .linker-list p {
+            margin-bottom: .5rem;
+            margin-top: .5rem;
+        }
+        .dates-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 40px;
+        }
+
+        .dates-container {
+            display: flex;
+            justify-content: space-between;
+            overflow-x: auto;
+            padding: 0;
+            white-space: nowrap;
+            scroll-behavior: smooth;
+        }
+        .scroll-button {
+            position: absolute;
+            top: 35%;
+            transform: translateY(-50%);
+            background-color: #f7f4ff;
+            color: grey;
+            border: none;
+            padding: 15px 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            z-index: 1;
+        }
+
+        .scroll-button:hover {
+            color: #1f2d3d;
+            background-color: #e0e7ff;
+            border-color: #f8f9fa;
+        }
+
+        .scroll-left {
+            left: 0;
+        }
+
+        .scroll-right {
+            right: 0;
+        }
+    </style>
+</head>
+
+<script type="text/javascript">
+    let base_url = '<?=base_url()?>';
+
+    $(document).ready(function () {
+        // cek update
+        const page = '<?= $this->uri->segment(1) ?>';
+        if (page !== 'dashboard') {
+            $.ajax({
+                url: base_url + "dashboard/check_version",
+                type: "GET",
+                success: function (response) {
+                    if (!response.is_latest) {
+                        window.location.href = base_url + 'dashboard/need_update'
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr);
+                }
+            });
+        }
+    });
+
+</script>
+
+<?php
+
+function buat_tanggal($str)
+{
+    $str = str_replace("Jan", "Januari", $str);
+    $str = str_replace("Feb", "Februari", $str);
+    $str = str_replace("Mar", "Maret", $str);
+    $str = str_replace("Apr", "April", $str);
+    $str = str_replace("May", "Mei", $str);
+    $str = str_replace("Jun", "Juni", $str);
+    $str = str_replace("Jul", "Juli", $str);
+    $str = str_replace("Aug", "Agustus", $str);
+    $str = str_replace("Sep", "September", $str);
+    $str = str_replace("Oct", "Oktober", $str);
+    $str = str_replace("Nov", "Nopember", $str);
+    $str = str_replace("Dec", "Desember", $str);
+    $str = str_replace("Mon", "Senin", $str);
+    $str = str_replace("Tue", "Selasa", $str);
+    $str = str_replace("Wed", "Rabu", $str);
+    $str = str_replace("Thu", "Kamis", $str);
+    $str = str_replace("Fri", "Jumat", $str);
+    $str = str_replace("Sat", "Sabtu", $str);
+    $str = str_replace("Sun", "Minggu", $str);
+    return $str;
+}
+
+function singkat_tanggal($str)
+{
+    $str = str_replace("Jan", "Jan", $str);
+    $str = str_replace("Feb", "Feb", $str);
+    $str = str_replace("Mar", "Mar", $str);
+    $str = str_replace("Apr", "Apr", $str);
+    $str = str_replace("May", "Mei", $str);
+    $str = str_replace("Jun", "Jun", $str);
+    $str = str_replace("Jul", "Jul", $str);
+    $str = str_replace("Aug", "Aug", $str);
+    $str = str_replace("Sep", "Sep", $str);
+    $str = str_replace("Oct", "Okt", $str);
+    $str = str_replace("Nov", "Nov", $str);
+    $str = str_replace("Dec", "Des", $str);
+    $str = str_replace("Mon", "Sen", $str);
+    $str = str_replace("Tue", "Sel", $str);
+    $str = str_replace("Wed", "Rab", $str);
+    $str = str_replace("Thu", "Kam", $str);
+    $str = str_replace("Fri", "Jum", $str);
+    $str = str_replace("Sat", "Sab", $str);
+    $str = str_replace("Sun", "Min", $str);
+    return $str;
+}
+
+$dash = $this->uri->segment(1);
+$exludes = ["orangtua"];
+$dnone = in_array($dash, $exludes) ? 'invisible' : '';
+
+$previous = "javascript:history.go(-1)";
+if(isset($_SERVER['HTTP_REFERER'])) {
+    $previous = $_SERVER['HTTP_REFERER'];
+}
+$backTo = base_url('orangtua');
+
+$display_clock = 'd-none';
+$display_logout = '';
+?>
+
+<body class="layout-top-nav layout-navbar-fixed">
+<div class="wrapper">
+    <nav class="main-header navbar navbar-expand-md navbar-dark navbar-green border-bottom-0">
+        <ul class="navbar-nav ml-2 <?= $dnone ?>" id="back">
+            <li class="nav-item">
+                <a href="<?= $backTo ?>" type="button" class="btn btn-success" id="url-back">
+                    <i class="fas fa-arrow-left mr-2"></i><span class="d-none d-sm-inline-block ml-1">Kembali</span>
+                </a>
+            </li>
+        </ul>
+        <ul class="navbar-nav">
+            <li class="nav-item ml-2">
+                <a href="<?= base_url('orangtua/pembayaran') ?>" class="btn btn-outline-light btn-sm" title="Pembayaran">
+                    <i class="fas fa-money-bill-wave mr-1"></i><span class="d-none d-sm-inline">Pembayaran</span>
+                </a>
+            </li>
+        </ul>
+        <div class="mx-auto text-white text-center" style="line-height: 1">
+            <span class="text-md p-0 d-inline-block text-truncate" style="max-width: 250px">Portal Orang Tua</span>
+            <br>
+            <small>TP: <?= $tp_active->tahun ?> Smt: <?= $smt_active->smt ?></small>
+        </div>
+        <ul class="navbar-nav <?= $display_clock ?>">
+            <li class="nav-item">
+                <div id="live-clock" class="text-right text-white"></div>
+            </li>
+        </ul>
+        <ul class="navbar-nav <?= $display_logout ?>">
+            <li class="nav-item">
+                <button onclick="logout()" class="btn btn-sm btn-danger btn-outline-light">
+                    <span class="d-none d-sm-inline-block mr-2">Logout</span><i class="fas fa-sign-out-alt"></i>
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <script type="text/javascript">
+        // Parent portal - no CBT mode needed
+    </script>
+

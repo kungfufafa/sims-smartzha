@@ -15,8 +15,15 @@ class Dashboard_model extends CI_Model {
     }
 
     public function getSetting() {
-		return $this->db->get('setting')->row();
-	}
+        if ($this->db->table_exists('setting_pembayaran')) {
+            $this->db->select('setting.*, sp.bank_nama, sp.bank_rekening, sp.bank_atas_nama, sp.qris_image');
+            $this->db->from('setting');
+            $this->db->join('setting_pembayaran sp', 'sp.id_setting = setting.id_setting', 'left');
+            return $this->db->get()->row();
+        } else {
+            return $this->db->get('setting')->row();
+        }
+    }
 
     public function getRunningText() {
         return $this->db->get('running_text')->result();

@@ -120,6 +120,11 @@ class Sekolah extends MY_Controller {
 		$login_mode = $this->input->post('login_mode', true);
 		$login_mode = in_array($login_mode, ['0', '1', '2'], true) ? $login_mode : '0';
 
+        $bank_nama = $this->input->post('bank_nama', true);
+        $bank_rekening = $this->input->post('bank_rekening', true);
+        $bank_atas_nama = $this->input->post('bank_atas_nama', true);
+        $qris_image = $this->input->post('qris_image', true);
+
 
 		$insert = [
 			'sekolah' => $sekolah,
@@ -149,6 +154,25 @@ class Sekolah extends MY_Controller {
 
 		$this->db->where('id_setting', 1);
 		$update = $this->db->update('setting', $insert);
+
+        // Update setting_pembayaran
+        $payment_data = [
+            'bank_nama' => $bank_nama,
+            'bank_rekening' => $bank_rekening,
+            'bank_atas_nama' => $bank_atas_nama,
+            'qris_image' => str_replace(base_url(), '', $qris_image ?? ''),
+            'updated_at' => date('Y-m-d H:i:s')
+        ];
+
+        $exists = $this->db->where('id_setting', 1)->count_all_results('setting_pembayaran');
+        if ($exists) {
+            $this->db->where('id_setting', 1);
+            $this->db->update('setting_pembayaran', $payment_data);
+        } else {
+            $payment_data['id_setting'] = 1;
+            $this->db->insert('setting_pembayaran', $payment_data);
+        }
+
 		$this->output_json($update);
 	}
 

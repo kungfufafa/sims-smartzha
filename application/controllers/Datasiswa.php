@@ -313,6 +313,12 @@ class Datasiswa extends MY_Controller {
         $data['input_ortu'] = json_decode(json_encode($inputOrtu), FALSE);
         $data['input_wali'] = json_decode(json_encode($inputWali), FALSE);
 
+        $data['orangtua'] = null;
+        if (!empty($siswa->id_orangtua)) {
+            $this->load->model('Orangtua_model', 'orangtua_model');
+            $data['orangtua'] = $this->orangtua_model->getById($siswa->id_orangtua);
+        }
+
         if ( $this->auth->is_admin() ) {
             $this->render_view(1, 'master/siswa/edit', $data);
         } else {

@@ -73,10 +73,52 @@ if (!file_exists(FCPATH . $siswa->foto)) {
                                     </div>
                                 </div>
                             </div>
-                        </div>
                     </div>
                 </div>
-                <div class="col-md-8">
+                <?php if (isset($orangtua) && $orangtua): ?>
+                <div class="card card-success my-shadow mt-3">
+                    <div class="card-header with-border">
+                        <h3 class="card-title"><i class="fas fa-user-friends"></i> Orangtua Terhubung</h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td width="40%">Nama</td>
+                                <td><strong><?= $orangtua->nama_orangtua ?></strong></td>
+                            </tr>
+                            <tr>
+                                <td>No. HP</td>
+                                <td><?= $orangtua->nohp ?: '-' ?></td>
+                            </tr>
+                            <tr>
+                                <td>Username</td>
+                                <td><code><?= $orangtua->username ?></code></td>
+                            </tr>
+                            <tr>
+                                <td>Email</td>
+                                <td><?= $orangtua->email ?: '-' ?></td>
+                            </tr>
+                        </table>
+                        <a href="<?= base_url('dataorangtua/edit/' . $orangtua->id_orangtua) ?>" class="btn btn-sm btn-info btn-block">
+                            <i class="fas fa-edit"></i> Edit Data Orangtua
+                        </a>
+                    </div>
+                </div>
+                <?php else: ?>
+                <div class="card card-warning my-shadow mt-3">
+                    <div class="card-header with-border">
+                        <h3 class="card-title"><i class="fas fa-user-friends"></i> Orangtua</h3>
+                    </div>
+                    <div class="card-body text-center">
+                        <p class="text-muted">Belum ada orangtua terhubung</p>
+                        <a href="<?= base_url('dataorangtua') ?>" class="btn btn-sm btn-success">
+                            <i class="fas fa-link"></i> Hubungkan Orangtua
+                        </a>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+            <div class="col-md-8">
                     <?= form_open('datasiswa/updatedata', array('id' => 'siswa'), array('method' => 'edit', 'id_siswa' => $siswa->id_siswa)) ?>
                     <div class="card my-shadow">
                         <div class="card-header p-1">

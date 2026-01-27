@@ -585,4 +585,111 @@ class Migrate extends MY_Controller {
         }
         return $res;
     }
+
+    public function seed_orangtua()
+    {
+        if (!$this->auth->logged_in() || !$this->auth->is_admin()) {
+            show_error('Admin only', 403);
+        }
+
+        if (
+            !$this->db->table_exists('master_orangtua') ||
+            !$this->db->table_exists('master_siswa') ||
+            !$this->db->field_exists('id_orangtua', 'master_siswa')
+        ) {
+            $this->output_json([
+                'status' => false,
+                'message' => 'Skema database belum siap. Jalankan /init atau /migrate/updateApp terlebih dahulu.'
+            ]);
+            return;
+        }
+
+        $this->load->model('Orangtua_model', 'orangtua');
+
+        $siswa_list = $this->db->where('id_orangtua IS NULL', NULL, FALSE)
+                               ->get('master_siswa')->result();
+
+        $created = 0;
+        $skipped = 0;
+        $errors = [];
+
+        foreach ($siswa_list as $siswa) {
+            $nama = NULL;
+            $nohp = NULL;
+            $alamat = NULL;
+
+            if (!empty($siswa->nama_ayah) && !empty($siswa->nohp_ayah)) {
+                $nama = $siswa->nama_ayah;
+                $nohp = $siswa->nohp_ayah;
+                $alamat = $siswa->alamat_ayah;
+            } elseif (!empty($siswa->nama_ibu) && !empty($siswa->nohp_ibu)) {
+                $nama = $siswa->nama_ibu;
+                $nohp = $siswa->nohp_ibu;
+                $alamat = $siswa->alamat_ibu;
+            } elseif (!empty($siswa->nama_ayah)) {
+                $nama = $siswa->nama_ayah;
+                $alamat = $siswa->alamat_ayah;
+            } elseif (!empty($siswa->nama_ibu)) {
+                $nama = $siswa->nama_ibu;
+                $alamat = $siswa->alamat_ibu;
+            }
+
+            if (empty($nama)) {
+                $skipped++;
+                continue;
+            }
+
+            $username = !empty($nohp) ? $nohp : strtolower(preg_replace('/[^a-z0-9]/i', '', $nama)) . rand(100, 999);
+
+            $existing = $this->db->where('username', $username)->get('master_orangtua')->row();
+            if ($existing) {
+                $username .= rand(10, 99);
+            }
+
+            $password = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
+
+            $orangtua_data = [
+                'nama_orangtua' => $nama,
+                'username' => $username,
+                'password' => $password,
+                'nohp' => $nohp,
+                'alamat' => $alamat
+            ];
+
+            $this->db->insert('master_orangtua', $orangtua_data);
+            $id_orangtua = $this->db->insert_id();
+
+            if ($id_orangtua) {
+                $this->db->where('id_siswa', $siswa->id_siswa);
+                $this->db->update('master_siswa', ['id_orangtua' => $id_orangtua]);
+                $created++;
+            } else {
+                $errors[] = "Failed to create orangtua for siswa: " . $siswa->nama;
+            }
+        }
+
+        $result = [
+            'status' => true,
+            'created' => $created,
+            'skipped' => $skipped,
+            'errors' => $errors,
+            'message' => "Created: $created orangtua records. Skipped: $skipped siswa (no parent data)."
+        ];
+
+        if ($this->input->is_ajax_request()) {
+            $this->output_json($result);
+        } else {
+            echo "<h2>Seed Orangtua Results</h2>";
+            echo "<p><strong>Created:</strong> $created</p>";
+            echo "<p><strong>Skipped:</strong> $skipped (no parent data)</p>";
+            if (!empty($errors)) {
+                echo "<p><strong>Errors:</strong></p><ul>";
+                foreach ($errors as $err) {
+                    echo "<li>$err</li>";
+                }
+                echo "</ul>";
+            }
+            echo "<p><a href='" . base_url('dataorangtua') . "'>View Orangtua Data</a></p>";
+        }
+    }
 }

@@ -41,6 +41,10 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
                             <a class="nav-link" id="tab-asset-link" data-toggle="tab" href="#tab-asset"
                                role="tab" aria-controls="tab-asset" aria-selected="false">Aset</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="tab-payment-link" data-toggle="tab" href="#tab-payment"
+                               role="tab" aria-controls="tab-payment" aria-selected="false">Pembayaran</a>
+                        </li>
                     </ul>
                     <div class="tab-content pt-3" id="setting-tabs-content">
                         <div class="tab-pane fade show active" id="tab-school" role="tabpanel" aria-labelledby="tab-school-link">
@@ -210,6 +214,31 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
                                 </div>
                             </div>
                         </div>
+                        <div class="tab-pane fade" id="tab-payment" role="tabpanel" aria-labelledby="tab-payment-link">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Nama Bank</label>
+                                    <input type="text" name="bank_nama" class="form-control" value="<?= isset($setting->bank_nama) ? $setting->bank_nama : '' ?>" placeholder="Contoh: BCA">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Nomor Rekening</label>
+                                    <input type="text" name="bank_rekening" class="form-control" value="<?= isset($setting->bank_rekening) ? $setting->bank_rekening : '' ?>" placeholder="Contoh: 1234567890">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Atas Nama Rekening</label>
+                                    <input type="text" name="bank_atas_nama" class="form-control" value="<?= isset($setting->bank_atas_nama) ? $setting->bank_atas_nama : '' ?>" placeholder="Contoh: Sekolah Kita">
+                                </div>
+                                <div class="col-md-6 col-lg-3 mb-4">
+                                    <div class="form-group pb-2 mb-0">
+                                        <label for="qris-image">QRIS Image</label>
+                                        <input type="file" id="qris-image" name="logo" class="dropify"
+                                               data-max-file-size-preview="2M"
+                                               data-allowed-file-extensions="jpg jpeg png"
+                                               data-default-file="<?= isset($setting->qris_image) && $setting->qris_image != '' ? base_url() . $setting->qris_image : '' ?>"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <?= form_close() ?>
                 </div>
@@ -223,6 +252,7 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
     var logoKiri = '<?=base_url() . $setting->logo_kiri?>';
     var tandatangan = '<?=base_url() . $setting->tanda_tangan?>';
     var authBg1 = '<?= isset($setting->auth_bg_1) ? base_url() . $setting->auth_bg_1 : '' ?>';
+    var qrisImage = '<?= isset($setting->qris_image) && $setting->qris_image != '' ? base_url() . $setting->qris_image : '' ?>';
     var csrfName = '<?= $this->security->get_csrf_token_name() ?>';
     var csrfHash = '<?= $this->security->get_csrf_hash() ?>';
     var satuanPend = JSON.parse(JSON.stringify(<?= json_encode($satuan)?>));
@@ -274,6 +304,8 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
                 );
             } else if (element.element.id === 'auth-bg-1') {
                 authBg1 = '';
+            } else if (element.element.id === 'qris-image') {
+                qrisImage = '';
             }
         });
 
@@ -332,7 +364,7 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
                     url: base_url + 'sekolah/savesetting',
                     type: 'POST',
                     data: $(this).serialize() + '&logo_kanan=' + logoKanan + '&logo_kiri=' + logoKiri + '&tanda_tangan=' + tandatangan +
-                        '&auth_bg_1=' + authBg1,
+                        '&auth_bg_1=' + authBg1 + '&qris_image=' + qrisImage,
                     success: function (response) {
                         console.log(response);
                         swal.fire({
@@ -416,6 +448,15 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
             }
         });
 
+        $("#qris-image").change(function () {
+            var input = $(this)[0];
+            if (input.files && input.files[0]) {
+                var form = new FormData();
+                form.append('logo', input.files[0]);
+                uploadAttach(base_url + 'sekolah/uploadfile/qris_image', form);
+            }
+        });
+
         function uploadAttach(action, data) {
             if (csrfName && csrfHash) {
                 data.append(csrfName, csrfHash);
@@ -441,6 +482,8 @@ $login_mode = isset($setting->login_mode) ? (string) $setting->login_mode : '0';
                     } else if (data.src.includes('tanda')) {
                         tandatangan = data.src;
                         //console.log('tandatangan', data.src);
+                    } else if (data.src.includes('qris')) {
+                        qrisImage = data.src;
                     }
                 },
                 error: function (e) {
