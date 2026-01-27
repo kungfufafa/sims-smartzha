@@ -318,8 +318,8 @@
             "instructions": "Compare implementation against real-world educational payment systems"
           },
           "status": "completed",
-          "notes": "Missing features documented in subtask-4-4-missing-features-real-world.md. IDENTIFIED 40+ MISSING FEATURES across 10 categories: (1) Critical gaps: invoice/receipt numbering, PDF receipts, password reset, parent role (group_id=4), self-registration, multiple parents. (2) High priority: payment reminders (WA/SMS), late fees, partial payments, export Excel, bulk generation, audit logging. (3) Medium priority: payment channels, refund handling, bill templates, discounts, parent dashboard. (4) Comparison with Indonesian systems (SekolahKu, EduPay) shows SimPel is missing most production features. (5) Implementation roadmap provided: Phase 1 (MVP 2-3 weeks), Phase 2 (v1.1 3-4 weeks), Phase 3 (v1.2 4-6 weeks). (6) Database schema additions defined for: invoice numbers, late fees, payment channels, installments, refunds, audit logs, discounts, parent-student junction, notifications, password reset. (7) Integration requirements: SMS gateway, WhatsApp API, email service, payment gateway.",
-          "updated_at": "2026-01-27T00:38:00.000000+00:00"
+          "notes": "Completed: Identified 40+ missing features for real-world completeness. Created comprehensive documentation covering payment and parent management gaps. Implementation roadmap provided with 3 phases (9-13 weeks). Critical gaps identified: invoice/receipt numbering, PDF receipts, password reset, parent role implementation. Database schema additions defined for all missing features.",
+          "updated_at": "2026-01-27T00:41:08.022087+00:00"
         }
       ]
     },
@@ -346,7 +346,9 @@
             "type": "manual",
             "instructions": "Review document for completeness: all security issues documented with severity and remediation"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Created comprehensive security review document (1595 lines) with 16 findings: 1 CRITICAL (role_id=4 not implemented), 4 HIGH (file hashing, IDOR vulnerabilities), 6 MEDIUM (HTTP methods, validation, authorization), 5 LOW (cookies, logging, EOL). Each finding includes: location, OWASP/CWE references, description, impact, CVSS score, and detailed remediation code.",
+          "updated_at": "2026-01-27T01:30:00.000000+00:00"
         },
         {
           "id": "subtask-5-2",
@@ -474,6 +476,6 @@
   "status": "in_progress",
   "planStatus": "in_progress",
   "blocker_reason": "Source code files for pembayaran and orangtua features not found in worktree or smartzha/main branch",
-  "updated_at": "2026-01-27T00:38:00.000Z",
-  "last_updated": "2026-01-27T00:38:00.000000+00:00"
+  "updated_at": "2026-01-27T00:41:48.279Z",
+  "last_updated": "2026-01-27T00:41:08.022107+00:00"
 }
