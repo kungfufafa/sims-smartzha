@@ -18,6 +18,9 @@
                         <button type="button" onclick="reload_ajax()" class="btn btn-sm btn-default">
                             <i class="fa fa-sync"></i> <span class="d-none d-sm-inline-block ml-1">Reload</span>
                         </button>
+                        <button type="button" onclick="syncParents()" class="btn btn-sm btn-info">
+                            <i class="fas fa-sync"></i> <span class="d-none d-sm-inline-block ml-1">Sync Data</span>
+                        </button>
                         <button type="button" data-toggle="modal" data-target="#createModal" class="btn btn-sm btn-primary">
                             <i class="fas fa-plus"></i><span class="d-none d-sm-inline-block ml-1">Tambah Data</span>
                         </button>
@@ -30,12 +33,10 @@
                             <tr>
                                 <th width="50" class="text-center">No</th>
                                 <th>Nama Orangtua</th>
-                                <th>Username</th>
                                 <th>No. HP</th>
                                 <th>Email</th>
                                 <th>Alamat</th>
-                                <th width="80" class="text-center">Status</th>
-                                <th width="180" class="text-center">Aksi</th>
+                                <th width="140" class="text-center">Aksi</th>
                             </tr>
                             </thead>
                         </table>
@@ -61,14 +62,6 @@
                 <div class="form-group">
                     <label for="nama_orangtua">Nama Lengkap</label>
                     <input type="text" class="form-control" name="nama_orangtua" required>
-                </div>
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" class="form-control" name="username" required>
-                </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" class="form-control" name="password" required>
                 </div>
                 <div class="form-group">
                     <label for="email">Email</label>
@@ -151,28 +144,11 @@
             "columns": [
                 { "data": "id_orangtua", "orderable": false }, 
                 { "data": "nama_orangtua" },
-                { "data": "username" },
                 { "data": "nohp" },
                 { "data": "email" },
                 { "data": "alamat" },
-                { "data": "active", "className": "text-center", "render": function(data, type, row) {
-                    if (data == '1') {
-                        return '<span class="badge badge-success">Aktif</span>';
-                    } else if (data == '0') {
-                        return '<span class="badge badge-danger">Nonaktif</span>';
-                    } else {
-                        return '<span class="badge badge-warning">Belum Diaktifkan</span>';
-                    }
-                }},
                 { "data": null, "className": "text-center", "render": function(data) {
-                    var activeBtn = '';
-                    if (data.active == '1') {
-                        activeBtn = `<button class="btn btn-secondary btn-xs mr-1" onclick="activate(${data.id_orangtua}, '${data.nama_orangtua}', 'nonaktifkan')"><i class="fa fa-ban"></i></button>`;
-                    } else {
-                        activeBtn = `<button class="btn btn-success btn-xs mr-1" onclick="activate(${data.id_orangtua}, '${data.nama_orangtua}', 'aktifkan')"><i class="fa fa-check"></i></button>`;
-                    }
                     return `
-                        ${activeBtn}
                         <button class="btn btn-info btn-xs mr-1" onclick="kelolaAnak(${data.id_orangtua}, '${data.nama_orangtua}')"><i class="fa fa-users"></i></button>
                         ${data.action}
                     `;
@@ -289,7 +265,7 @@
             showCancelButton: true,
             confirmButtonText: 'Ya, Hapus'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                      url: '<?= base_url('dataorangtua/deleteAnak') ?>',
                      type: 'POST',
@@ -306,37 +282,56 @@
         });
     }
 
-    function reload_ajax() {
-        table.ajax.reload(null, false);
-    }
-    
-    function activate(id, nama, action) {
-        var msg = action == 'aktifkan' ? 'Aktifkan' : 'Nonaktifkan';
+    function syncParents() {
         Swal.fire({
-            title: msg + ' orangtua ini?',
-            text: nama,
-            icon: 'question',
+            title: 'Sync Data Orangtua?',
+            text: "This will generate parent accounts from student data. This process might take some time.",
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Ya',
-            cancelButtonText: 'Batal'
+            confirmButtonColor: '#17a2b8',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, Sync Now'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed || result.value) {
+                Swal.fire({
+                    title: 'Processing...',
+                    text: 'Please wait while we sync parent data.',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading()
+                    }
+                });
+
                 $.ajax({
-                    url: "<?= base_url('dataorangtua/activate') ?>",
+                    url: "<?= base_url('dataorangtua/sync_parents') ?>",
                     type: "POST",
-                    data: {id_orangtua: id, is_active: action, nama: nama},
-                    dataType: 'json',
+                    dataType: "json",
                     success: function(response) {
                         if (response.status) {
-                            Swal.fire('Sukses', response.msg, 'success');
+                            var msg = response.message || 'Sync completed successfully.';
+                            if (response.processed !== undefined) {
+                                msg += '<br>Processed: ' + response.processed;
+                            }
+                            if (response.created !== undefined) {
+                                msg += '<br>Created Users: ' + response.created;
+                            }
+                            
+                            Swal.fire('Success', msg, 'success');
                             reload_ajax();
                         } else {
-                            Swal.fire('Gagal', response.msg, 'error');
+                            Swal.fire('Failed', response.message || 'Sync failed.', 'error');
                         }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.fire('Error', 'An error occurred: ' + error, 'error');
                     }
                 });
             }
         });
+    }
+
+    function reload_ajax() {
+        table.ajax.reload(null, false);
     }
     
     function hapus(id) {
@@ -349,7 +344,7 @@
             cancelButtonColor: '#d33',
             confirmButtonText: 'Ya, hapus!'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                     url: "<?= base_url('dataorangtua/delete') ?>",
                     type: "POST",

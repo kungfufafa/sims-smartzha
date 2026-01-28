@@ -153,7 +153,7 @@
             confirmButtonText: 'Ya',
             cancelButtonText: 'Tidak'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                     url: "<?= base_url('pembayaran/deleteJenis') ?>",
                     type: "POST",

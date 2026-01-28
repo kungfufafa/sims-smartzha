@@ -21,7 +21,7 @@ class Orangtua extends MY_Controller
     public function index()
     {
         $user = $this->auth->user();
-        $parent = $this->orangtua->getByUsername($user->username);
+        $parent = $this->resolveParent($user);
         if (!$parent) {
             show_error('Data Orangtua tidak ditemukan. Hubungi Administrator.', 404);
         }
@@ -41,7 +41,7 @@ class Orangtua extends MY_Controller
     
     public function pembayaran($id_siswa = null) {
         $user = $this->auth->user();
-        $parent = $this->orangtua->getByUsername($user->username);
+        $parent = $this->resolveParent($user);
         if (!$parent) {
             show_error('Data Orangtua tidak ditemukan. Hubungi Administrator.', 404);
         }
@@ -83,7 +83,7 @@ class Orangtua extends MY_Controller
 
     public function getTagihanDetail($id_tagihan) {
         $user = $this->auth->user();
-        $parent = $this->orangtua->getByUsername($user->username);
+        $parent = $this->resolveParent($user);
         if (!$parent) {
             $this->output_json(['status' => false, 'message' => 'Data Orangtua tidak ditemukan']);
             return;
@@ -120,7 +120,7 @@ class Orangtua extends MY_Controller
         $user = $this->auth->user();
         
         // Get orangtua data for current user
-        $orangtua = $this->db->get_where('master_orangtua', ['id_user' => $user->id])->row();
+        $orangtua = $this->resolveParent($user);
         if (!$orangtua) {
             $this->output_json(['status' => false, 'message' => 'Data orangtua tidak ditemukan']);
             return;
@@ -208,15 +208,80 @@ class Orangtua extends MY_Controller
                 'bukti_upload' => 'uploads/bukti_bayar/' . $file_name
             ];
             
-            if ($this->pembayaran->createPembayaran($data_pembayaran)) {
-                $this->output_json(['status' => true, 'message' => 'Bukti berhasil diupload. Menunggu verifikasi admin.']);
-            } else {
-                // DB Insert failed, remove uploaded file
+            // Start transaction to prevent race conditions
+            $this->db->trans_begin();
+
+            try {
+                // Lock the tagihan row
+                $this->pembayaran->lockTagihan($id_tagihan);
+
+                // Re-validate availability inside the lock
+                // This ensures no other payment came in while file was uploading
+                $check_avail = $this->pembayaran->getTagihanAvailability($id_tagihan);
+
+                if (!$check_avail) {
+                    throw new Exception('Tagihan tidak ditemukan.');
+                }
+
+                // Check if remaining balance is still sufficient
+                // Use a small epsilon for float comparison if needed, but direct comparison is usually safe for currency logic here
+                if ($jumlah_bayar > (float) $check_avail->sisa_tersedia) {
+                    throw new Exception('Tagihan telah diperbarui. Sisa tagihan saat ini: ' . number_format($check_avail->sisa_tersedia, 0, ',', '.'));
+                }
+
+                if ($this->pembayaran->createPembayaran($data_pembayaran)) {
+                    $this->db->trans_commit();
+                    $this->output_json(['status' => true, 'message' => 'Bukti berhasil diupload. Menunggu verifikasi admin.']);
+                } else {
+                    throw new Exception('Gagal menyimpan data pembayaran database.');
+                }
+
+            } catch (Exception $e) {
+                $this->db->trans_rollback();
+                
+                // Remove uploaded file because transaction failed
                 if (file_exists($upload_data['full_path'])) {
                     unlink($upload_data['full_path']);
                 }
-                $this->output_json(['status' => false, 'message' => 'Gagal menyimpan data pembayaran. Silahkan coba lagi.']);
+                
+                $this->output_json(['status' => false, 'message' => $e->getMessage()]);
             }
         }
+    }
+
+    private function resolveParent($user)
+    {
+        if (!$user || empty($user->id)) {
+            return null;
+        }
+
+        $parent = $this->orangtua->getByIdUser($user->id);
+        if ($parent) {
+            return $parent;
+        }
+
+        $candidate = null;
+        $username = trim($user->username ?? '');
+        if (!empty($username)) {
+            $candidate = $this->db->get_where('master_orangtua', ['username' => $username])->row();
+        }
+
+        $phone = trim($user->phone ?? '');
+        if (!$candidate && !empty($phone)) {
+            $candidate = $this->db->get_where('master_orangtua', ['nohp' => $phone])->row();
+        }
+
+        if ($candidate) {
+            $update = ['id_user' => $user->id];
+            if (empty($candidate->username) && !empty($username)) {
+                $update['username'] = $username;
+            } elseif (empty($candidate->username) && !empty($phone)) {
+                $update['username'] = $phone;
+            }
+            $this->db->update('master_orangtua', $update, ['id_orangtua' => $candidate->id_orangtua]);
+            return $this->orangtua->getByIdUser($user->id);
+        }
+
+        return null;
     }
 }

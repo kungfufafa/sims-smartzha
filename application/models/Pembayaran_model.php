@@ -101,8 +101,24 @@ class Pembayaran_model extends CI_Model {
         // Keep legacy column aligned for compatibility with existing views/queries.
         $data['nominal'] = $nominal_final;
         
-        $this->db->insert('data_tagihan', $data);
-        return $this->db->insert_id();
+        // Handle duplicate entry gracefully using DB debug toggle
+        $db_debug = $this->db->db_debug;
+        $this->db->db_debug = FALSE;
+
+        if (!$this->db->insert('data_tagihan', $data)) {
+            $error = $this->db->error();
+            $this->db->db_debug = $db_debug; // Restore debug setting
+
+            // Error 1062 is Duplicate Entry
+            if (isset($error['code']) && $error['code'] == 1062) {
+                return false;
+            }
+            return false;
+        }
+
+        $insert_id = $this->db->insert_id();
+        $this->db->db_debug = $db_debug; // Restore debug setting
+        return $insert_id;
     }
 
     public function getTagihanBySiswa($id_siswa) {

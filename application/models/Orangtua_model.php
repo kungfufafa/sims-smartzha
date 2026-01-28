@@ -32,25 +32,29 @@ class Orangtua_model extends CI_Model {
         return $this->db->get('master_orangtua')->row();
     }
 
+    public function getByIdUser($id_user) {
+        $this->db->where('id_user', $id_user);
+        return $this->db->get('master_orangtua')->row();
+    }
+
     public function getAll() {
         $this->db->order_by('nama_orangtua', 'ASC');
         return $this->db->get('master_orangtua')->result();
     }
 
     public function getSiswaByOrangtua($id_orangtua) {
-        $this->db->select('master_siswa.*, master_kelas.nama_kelas');
+        $this->db->select('master_siswa.id_siswa, master_siswa.nama, master_siswa.nis, master_siswa.nisn, MAX(master_kelas.nama_kelas) AS nama_kelas', false);
         $this->db->from('master_siswa');
         $this->db->join('kelas_siswa', 'kelas_siswa.id_siswa = master_siswa.id_siswa', 'left');
         $this->db->join('master_kelas', 'master_kelas.id_kelas = kelas_siswa.id_kelas', 'left');
         $this->db->where('master_siswa.id_orangtua', $id_orangtua);
-        $this->db->group_by('master_siswa.id_siswa');
+        $this->db->group_by('master_siswa.id_siswa, master_siswa.nama, master_siswa.nis, master_siswa.nisn');
         return $this->db->get()->result();
     }
     
     public function getDataTable() {
-        $this->datatables->select('o.id_orangtua, o.nama_orangtua, o.username, o.nohp, o.email, o.alamat, u.active');
+        $this->datatables->select('o.id_orangtua, o.nama_orangtua, o.nohp, o.email, o.alamat');
         $this->datatables->from('master_orangtua o');
-        $this->datatables->join('users u', 'o.username = u.username', 'left');
         $this->datatables->add_column('action', '<a href="'.base_url('dataorangtua/edit/$1').'" class="btn btn-warning btn-xs"><i class="fa fa-edit"></i> Edit</a> <button type="button" class="btn btn-danger btn-xs" onclick="hapus($1)"><i class="fa fa-trash"></i> Hapus</button>', 'id_orangtua');
         return $this->datatables->generate();
     }

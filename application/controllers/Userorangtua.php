@@ -41,12 +41,12 @@ class Userorangtua extends MY_Controller {
 
         $offset = ($page - 1) * $limit;
 
-        $this->db->select('a.id_orangtua, a.nama_orangtua, a.username, a.password, a.nohp, a.foto, '.
+        $this->db->select('a.id_orangtua, a.nama_orangtua, a.username, a.nohp, a.foto, '.
             'u.id as user_id, u.active, '.
             '(SELECT COUNT(login) FROM login_attempts WHERE login_attempts.login = a.username) AS reset, '.
             '(SELECT COUNT(*) FROM master_siswa WHERE master_siswa.id_orangtua = a.id_orangtua) AS jumlah_anak');
         $this->db->from('master_orangtua a');
-        $this->db->join('users u', 'a.username = u.username', 'left');
+        $this->db->join('users u', 'a.id_user = u.id', 'left');
         $this->db->limit($limit, $offset);
         $this->db->order_by('a.nama_orangtua', 'ASC');
 
@@ -95,6 +95,8 @@ class Userorangtua extends MY_Controller {
 
         $duplikat = $this->db->select('username, COUNT(*) as total')
             ->from('master_orangtua')
+            ->where('username IS NOT NULL', null, false)
+            ->where('username !=', '')
             ->group_by('username')
             ->having('total >', 1)
             ->get()->result();
@@ -111,6 +113,96 @@ class Userorangtua extends MY_Controller {
             return;
         }
 
+        $parent = $this->db->get_where('master_orangtua', ['id_orangtua' => $id_orangtua])->row();
+        if (!$parent) {
+            $this->output_json([
+                'status' => false,
+                'msg' => 'Data orangtua tidak ditemukan'
+            ]);
+            return;
+        }
+
+        $username = trim($parent->nohp ?? '');
+        if (empty($username)) {
+            $username = trim($parent->username ?? '');
+        }
+        if (empty($username)) {
+            $this->output_json([
+                'status' => false,
+                'msg' => 'No. HP kosong, akun tidak bisa dibuat'
+            ]);
+            return;
+        }
+
+        if (empty($parent->username) || $parent->username !== $username) {
+            $this->db->update('master_orangtua', ['username' => $username], ['id_orangtua' => $id_orangtua]);
+        }
+
+        $user = null;
+        if (!empty($parent->id_user)) {
+            $user = $this->db->get_where('users', ['id' => $parent->id_user])->row();
+        }
+
+        if ($user) {
+            if ($user->username !== $username) {
+                $conflict = $this->db->get_where('users', ['username' => $username])->row();
+                if ($conflict && (int)$conflict->id !== (int)$user->id) {
+                    $this->output_json([
+                        'status' => false,
+                        'msg' => 'Username sudah digunakan akun lain'
+                    ]);
+                    return;
+                }
+                $this->db->update('users', [
+                    'username' => $username,
+                    'phone' => $parent->nohp ?? '',
+                    'email' => $parent->email ?? ''
+                ], ['id' => $user->id]);
+            }
+        } else {
+            $user = $this->db->get_where('users', ['username' => $username])->row();
+            if (!$user && !empty($parent->nohp)) {
+                $user = $this->db->get_where('users', ['phone' => $parent->nohp])->row();
+            }
+
+            if ($user) {
+                $this->db->update('master_orangtua', [
+                    'id_user' => $user->id,
+                    'username' => $username
+                ], ['id_orangtua' => $id_orangtua]);
+            } elseif ($is_active == 'aktifkan') {
+                $nama_parts = explode(' ', trim($parent->nama_orangtua ?? ''));
+                $first_name = $nama_parts[0] ?? '';
+                $last_name = end($nama_parts);
+
+                $group = $this->db->get_where('groups', ['name' => 'orangtua'])->row();
+                $group_id = $group ? $group->id : '4';
+
+                $user_data = [
+                    'username' => $username,
+                    'password' => password_hash(trim($parent->nohp ?? $username), PASSWORD_BCRYPT),
+                    'email' => trim($parent->email ?? ''),
+                    'phone' => trim($parent->nohp ?? ''),
+                    'first_name' => $first_name,
+                    'last_name' => $last_name,
+                    'active' => 1
+                ];
+
+                $id_user = $this->auth->register($user_data, $group_id);
+                if (!$id_user) {
+                    $this->output_json([
+                        'status' => false,
+                        'msg' => 'Gagal membuat akun orangtua'
+                    ]);
+                    return;
+                }
+                $this->db->update('master_orangtua', [
+                    'id_user' => $id_user,
+                    'username' => $username
+                ], ['id_orangtua' => $id_orangtua]);
+            }
+        }
+
         $active = $this->auth->aktifkanOrangtua($is_active, $id_orangtua);
         $data = [
             'status' => $active,
@@ -123,6 +215,8 @@ class Userorangtua extends MY_Controller {
     public function aktifkanSemua() {
         $duplikat = $this->db->select('username, COUNT(*) as total')
             ->from('master_orangtua')
+            ->where('username IS NOT NULL', null, false)
+            ->where('username !=', '')
             ->group_by('username')
             ->having('total >', 1)
             ->get()->result();
@@ -140,6 +234,58 @@ class Userorangtua extends MY_Controller {
         }
 
         $is_active = $this->input->post('is_active', true);
+
+        if ($is_active == 'aktifkan') {
+            $group = $this->db->get_where('groups', ['name' => 'orangtua'])->row();
+            $group_id = $group ? $group->id : '4';
+
+            $this->db->from('master_orangtua');
+            $this->db->where('nohp !=', '');
+            $this->db->where('nohp IS NOT NULL', null, false);
+            $this->db->where('id_user IS NULL', null, false);
+            $parents = $this->db->get()->result();
+
+            foreach ($parents as $parent) {
+                $username = trim($parent->nohp ?? '');
+                if (empty($username)) {
+                    continue;
+                }
+
+                if (empty($parent->username) || $parent->username !== $username) {
+                    $this->db->update('master_orangtua', ['username' => $username], ['id_orangtua' => $parent->id_orangtua]);
+                }
+
+                $user = $this->db->get_where('users', ['username' => $username])->row();
+                if (!$user) {
+                    $user = $this->db->get_where('users', ['phone' => $parent->nohp])->row();
+                }
+
+                if ($user) {
+                    $this->db->update('master_orangtua', ['id_user' => $user->id], ['id_orangtua' => $parent->id_orangtua]);
+                    continue;
+                }
+
+                $nama_parts = explode(' ', trim($parent->nama_orangtua ?? ''));
+                $first_name = $nama_parts[0] ?? '';
+                $last_name = end($nama_parts);
+
+                $user_data = [
+                    'username' => $username,
+                    'password' => password_hash(trim($parent->nohp ?? $username), PASSWORD_BCRYPT),
+                    'email' => trim($parent->email ?? ''),
+                    'phone' => trim($parent->nohp ?? ''),
+                    'first_name' => $first_name,
+                    'last_name' => $last_name,
+                    'active' => 1
+                ];
+
+                $id_user = $this->auth->register($user_data, $group_id);
+                if ($id_user) {
+                    $this->db->update('master_orangtua', ['id_user' => $id_user], ['id_orangtua' => $parent->id_orangtua]);
+                }
+            }
+        }
+
         $res = $this->auth->aktifkanAllOrangtua($is_active);
 
         $msg = $is_active == 'aktifkan' ? ' orangtua diaktifkan.' : ' orangtua dinonaktifkan.';

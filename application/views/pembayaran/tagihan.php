@@ -77,7 +77,7 @@
             showCancelButton: true,
             confirmButtonText: 'Ya, Generate!'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed || result.value) {
                 $.ajax({
                     url: $(this).attr('action'),
                     type: 'POST',

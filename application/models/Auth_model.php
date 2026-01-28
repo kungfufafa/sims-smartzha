@@ -79,6 +79,11 @@ class Auth_model extends CI_Model
         return $this->db->get('users')->row();
     }
 
+    public function getUserByPhone($phone)
+    {
+        return $this->db->get_where('users', ['phone' => $phone])->row();
+    }
+
     public function registerAll(array $users, string $group)
     {
         $inserted = [];
@@ -369,7 +374,7 @@ class Auth_model extends CI_Model
     }
 
     public function aktifkanOrangtua($is_active, $id_orangtua) {
-        $this->db->select('a.id_orangtua, a.username, a.password, a.nama_orangtua, d.id, d.active');
+        $this->db->select('a.id_orangtua, a.username, a.nama_orangtua, d.id, d.active');
         $this->db->where('a.id_orangtua', $id_orangtua);
         $this->db->join('users d', 'a.username=d.username', 'left');
         $result = $this->db->get('master_orangtua a')->row();
@@ -383,28 +388,16 @@ class Auth_model extends CI_Model
         $group = $this->db->get_where('groups', ['name' => 'orangtua'])->row();
         $group_id = $group ? $group->id : '4';
 
-        // Register user on-demand when missing (e.g., seeded parents)
+        // If user doesn't exist and we're activating, we cannot create without a password
         if (empty($result->id)) {
-            $nama_parts = explode(' ', trim($result->nama_orangtua ?? ''));
-            $first_name = $nama_parts[0] ?? '';
-            $last_name = end($nama_parts);
-            if ($last_name === false || $last_name === null || $last_name === '') {
-                $last_name = $first_name;
-            }
-
-            $user_data = [
-                'username' => trim($result->username ?? ''),
-                'password' => password_hash(trim($result->password ?? ''), PASSWORD_BCRYPT),
-                'first_name' => $first_name,
-                'last_name' => $last_name
-            ];
-            $result->id = $this->register($user_data, (string) $group_id);
-            if (!$result->id) {
+            if ($is_active == 'aktifkan') {
+                // Log error or handle gracefully - skip registration as we no longer have password
+                log_message('warning', 'Cannot activate parent (id: ' . $id_orangtua . ') - no user account and no password available');
                 return false;
+            } else {
+                // Deactivating a non-existent user is a no-op
+                return true;
             }
-
-            // Link back to master_orangtua for future lookups
-            $this->db->update('master_orangtua', ['id_user' => $result->id], ['id_orangtua' => $result->id_orangtua]);
         }
 
         $group_data = [
@@ -416,7 +409,6 @@ class Auth_model extends CI_Model
         if ($active == '1') {
             $update = [
                 'username' => trim($result->username ?? ''),
-                'password' => password_hash(trim($result->password ?? ''), PASSWORD_BCRYPT),
                 'active' => $active
             ];
         } else {
@@ -428,7 +420,7 @@ class Auth_model extends CI_Model
     }
 
     public function aktifkanAllOrangtua($is_active) {
-        $this->db->select('a.id_orangtua, a.username, a.password, a.nama_orangtua, c.id, c.active');
+        $this->db->select('a.id_orangtua, a.username, a.nama_orangtua, c.id, c.active');
         $this->db->join('users c', 'a.username=c.username', 'left');
         $result = $this->db->get('master_orangtua a')->result();
 
@@ -439,35 +431,12 @@ class Auth_model extends CI_Model
         $is_activate = $is_active === 'aktifkan';
         $where = $is_activate ? '0' : '1';
         $active = $is_activate ? '1' : '0';
-        $register_payloads = [];
-        $register_meta = [];
         $updates = [];
         $groups = [];
         
         foreach ($result as $rows) {
             if ($rows->id == null) {
-                // Only register missing users when activating, never when deactivating.
-                if (!$is_activate) {
-                    continue;
-                }
-
-                $nama = explode(' ', trim($rows->nama_orangtua ?? ''));
-                $first_name = $nama[0] ?? '';
-                $last_name = end($nama);
-                if ($last_name === false || $last_name === null || $last_name === '') {
-                    $last_name = $first_name;
-                }
-
-                $register_payloads[] = [
-                    'username' => trim($rows->username ?? ''),
-                    'password' => password_hash(trim($rows->password ?? ''), PASSWORD_BCRYPT),
-                    'first_name' => $first_name,
-                    'last_name' => $last_name
-                ];
-                $register_meta[] = [
-                    'id_orangtua' => (int) $rows->id_orangtua,
-                    'username' => trim($rows->username ?? '')
-                ];
+                // Skip parents without user accounts - cannot activate/deactivate without a user
                 continue;
             }
 
@@ -481,7 +450,6 @@ class Auth_model extends CI_Model
                     $updates[] = [
                         'id' => $rows->id,
                         'username' => trim($rows->username ?? ''),
-                        'password' => password_hash(trim($rows->password ?? ''), PASSWORD_BCRYPT),
                         'active' => $active
                     ];
                 } else {
@@ -493,29 +461,6 @@ class Auth_model extends CI_Model
             }
         }
 
-        $inserted = [];
-        if (!empty($register_payloads)) {
-            $inserted = $this->registerAll($register_payloads, (string) $group_id);
-
-            // Persist id_user after registration so later flows can resolve parents by user id.
-            $inserted_by_username = [];
-            foreach ($inserted as $ins) {
-                if (!empty($ins['username']) && !empty($ins['id'])) {
-                    $inserted_by_username[$ins['username']] = (int) $ins['id'];
-                }
-            }
-
-            foreach ($register_meta as $meta) {
-                $username = $meta['username'];
-                if (!isset($inserted_by_username[$username])) {
-                    continue;
-                }
-                $this->db->where('id_orangtua', $meta['id_orangtua']);
-                $this->db->where('id_user IS NULL', null, false);
-                $this->db->update('master_orangtua', ['id_user' => $inserted_by_username[$username]]);
-            }
-        }
-
         if (!empty($groups)) {
             $this->db->update_batch('users_groups', $groups, 'user_id');
         }
@@ -523,11 +468,7 @@ class Auth_model extends CI_Model
             $this->db->update_batch('users', $updates, 'id');
         }
 
-        $total_changed = count($updates);
-        if ($is_activate) {
-            $total_changed += count($inserted);
-        }
-        return $total_changed;
+        return count($updates);
     }
 
     public function groups()
@@ -551,8 +492,8 @@ class Auth_model extends CI_Model
 
     public function change_password($username, $old, $new)
     {
-        $check = $this->db->get_where('users', ['username' => $username])->result();
-        if (password_verify($old, $check->password)) {
+        $check = $this->db->get_where('users', ['username' => $username])->row();
+        if ($check && password_verify($old, $check->password)) {
             return $this->db->update('users', ['password' => password_hash($new, PASSWORD_BCRYPT)], ['username' => $username]);
         } else {
             return false;

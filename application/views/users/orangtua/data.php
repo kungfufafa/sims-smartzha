@@ -68,7 +68,6 @@
                                 <th>Nama</th>
                                 <th>Jumlah Anak</th>
                                 <th>Username</th>
-                                <th>Password</th>
                                 <th class="text-center">Reset Login</th>
                                 <th class="text-center">Status/Aksi</th>
                             </tr>
@@ -317,7 +316,6 @@
             </td>
             <td class="align-middle text-center">${jumlahAnak}</td>
             <td class="align-middle">${orangtua.username}</td>
-            <td class="align-middle">${orangtua.password}</td>
             <td class="text-center align-middle">
                 <button type="button" class="btn btn-default btn-xs btn-reset" ${orangtua.reset == '0' ? 'disabled' : ''} data-id="${orangtua.id_orangtua}" data-username="${orangtua.username}" data-nama="${orangtua.nama_orangtua}" data-toggle="tooltip" title="Reset Login"> <i class="fa fa-sync text-xs mr-1 ml-1"></i></button>
             </td>
@@ -335,7 +333,7 @@
             $('#total-entri').html(`${loaded} ~ ${to-1} dari ${data.total} entri`);
         } else {
             $('#total-entri').html(`0 ~ 0 dari 0 entri`);
-            html += '<tr><td colspan="8" class="text-center align-middle">Tidak ada data orangtua</td><tr>';
+            html += '<tr><td colspan="7" class="text-center align-middle">Tidak ada data orangtua</td><tr>';
         }
 
         $('#table-body').html(html);

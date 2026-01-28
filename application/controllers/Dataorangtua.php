@@ -45,75 +45,46 @@ class Dataorangtua extends MY_Controller
     public function create()
     {
         $nama_orangtua = $this->input->post('nama_orangtua', true);
-        $username = $this->input->post('username', true);
-        $password = $this->input->post('password', true);
         $email = $this->input->post('email', true);
         $nohp = $this->input->post('nohp', true);
         $alamat = $this->input->post('alamat', true);
 
-        $u_username = '|is_unique[master_orangtua.username]';
-
         $this->form_validation->set_rules('nama_orangtua', 'Nama Orangtua', 'required|trim|min_length[2]');
-        $this->form_validation->set_rules('username', 'Username', 'required|trim' . $u_username);
-        $this->form_validation->set_rules('password', 'Password', 'required');
 
         if (!$this->form_validation->run()) {
             $data = [
                 'status' => false,
                 'errors' => [
                     'nama_orangtua' => form_error('nama_orangtua'),
-                    'username' => form_error('username'),
-                    'password' => form_error('password'),
                 ]
             ];
             $this->output_json($data);
         } else {
-            $existing_user = $this->auth->isExist(trim($username));
-            if ($existing_user) {
-                $this->output_json([
-                    'status' => false,
-                    'errors' => [
-                        'username' => 'Username sudah digunakan pada akun lain'
-                    ]
-                ]);
-                return;
+            $nohp = trim($nohp);
+            if (!empty($nohp)) {
+                $existing_parent_phone = $this->db->get_where('master_orangtua', ['nohp' => $nohp])->row();
+                if ($existing_parent_phone) {
+                    $this->output_json([
+                        'status' => false,
+                        'errors' => [
+                            'nohp' => 'No. HP sudah terdaftar'
+                        ]
+                    ]);
+                    return;
+                }
             }
+
+            $username = !empty($nohp) ? $nohp : '';
 
             $this->db->trans_start();
             
             try {
-                // Register to users table first
-                $user_data = [
-                    'username' => trim($username),
-                    'password' => password_hash(trim($password), PASSWORD_BCRYPT),
-                    'email' => trim($email),
-                    'phone' => trim($nohp),
-                    'first_name' => trim($nama_orangtua),
-                ];
-                
-                // Fetch group 'orangtua'
-                $group = $this->db->get_where('groups', ['name' => 'orangtua'])->row();
-                if (!$group) {
-                    $this->db->trans_rollback();
-                    $this->output_json(['status' => false, 'message' => 'Group orangtua tidak ditemukan']);
-                    return;
-                }
-                
-                $id_user = $this->auth->register($user_data, $group->id);
-                
-                if (!$id_user) {
-                    $this->db->trans_rollback();
-                    $this->output_json(['status' => false, 'message' => 'Gagal membuat user']);
-                    return;
-                }
-
                 $input = [
-                    'id_user' => $id_user,
+                    'id_user' => null,
                     'nama_orangtua' => trim($nama_orangtua),
-                    'username' => trim($username),
-                    'password' => trim($password),
+                    'username' => $username,
                     'email' => trim($email),
-                    'nohp' => trim($nohp),
+                    'nohp' => $nohp,
                     'alamat' => trim($alamat),
                     'foto' => 'uploads/profiles/default.jpg'
                 ];
@@ -166,50 +137,49 @@ class Dataorangtua extends MY_Controller
     {
         $id_orangtua = $this->input->post('id_orangtua', true);
         $nama_orangtua = $this->input->post('nama_orangtua', true);
-        $username = $this->input->post('username', true);
-        $password = $this->input->post('password', true);
         $email = $this->input->post('email', true);
         $nohp = $this->input->post('nohp', true);
         $alamat = $this->input->post('alamat', true);
 
         $dbdata = $this->orangtua->getById($id_orangtua);
-        $u_username = $dbdata->username == $username ? "" : "|is_unique[master_orangtua.username]";
 
         $this->form_validation->set_rules('nama_orangtua', 'Nama Orangtua', 'required|trim|min_length[2]');
-        $this->form_validation->set_rules('username', 'Username', 'required|trim' . $u_username);
 
         if (!$this->form_validation->run()) {
             $data = [
                 'status' => false,
                 'errors' => [
                     'nama_orangtua' => form_error('nama_orangtua'),
-                    'username' => form_error('username'),
                 ]
             ];
             $this->output_json($data);
         } else {
+            $candidate = trim($nohp);
+            if (!empty($candidate) && $candidate !== $dbdata->nohp) {
+                $existing_parent_phone = $this->db->get_where('master_orangtua', ['nohp' => $candidate])->row();
+                if ($existing_parent_phone && (int)$existing_parent_phone->id_orangtua !== (int)$id_orangtua) {
+                    $this->output_json([
+                        'status' => false,
+                        'errors' => [
+                            'nohp' => 'No. HP sudah terdaftar'
+                        ]
+                    ]);
+                    return;
+                }
+            }
+
+            $username = !empty($candidate) ? $candidate : '';
+
             $this->db->trans_start();
             
             try {
                 $input = [
                     'nama_orangtua' => trim($nama_orangtua),
-                    'username' => trim($username),
+                    'username' => $username,
                     'email' => trim($email),
                     'nohp' => trim($nohp),
                     'alamat' => trim($alamat),
                 ];
-                
-                $user_update = [
-                    'username' => trim($username),
-                    'email' => trim($email),
-                    'first_name' => trim($nama_orangtua),
-                    'phone' => trim($nohp),
-                ];
-                
-                if (!empty($password)) {
-                    $input['password'] = trim($password);
-                    $user_update['password'] = password_hash(trim($password), PASSWORD_BCRYPT);
-                }
 
                 // Update orangtua table
                 $action = $this->orangtua->update($id_orangtua, $input);
@@ -219,9 +189,6 @@ class Dataorangtua extends MY_Controller
                     $this->output_json(['status' => false, 'message' => 'Gagal update data orangtua']);
                     return;
                 }
-                
-                // Update users table
-                $this->db->update('users', $user_update, ['id' => $dbdata->id_user]);
                 
                 $this->db->trans_complete();
                 
@@ -247,19 +214,13 @@ class Dataorangtua extends MY_Controller
             return;
         }
         
-        // Check if parent has linked students
-        $linked_students = $this->orangtua->getSiswaByOrangtua($id_orangtua);
-        if (!empty($linked_students)) {
-            $this->output_json([
-                'status' => false, 
-                'message' => 'Tidak dapat menghapus orangtua yang masih memiliki anak terdaftar. Lepaskan hubungan dengan siswa terlebih dahulu.'
-            ]);
-            return;
-        }
-        
         $this->db->trans_start();
         
         try {
+            // Unlink students
+            $this->db->where('id_orangtua', $id_orangtua);
+            $this->db->update('master_siswa', ['id_orangtua' => NULL]);
+
             // Delete from orangtua table
             $action = $this->orangtua->delete($id_orangtua);
             
@@ -268,9 +229,16 @@ class Dataorangtua extends MY_Controller
                 $this->output_json(['status' => false, 'message' => 'Gagal menghapus data orangtua']);
                 return;
             }
-            
-            // Delete from users table
-            $this->auth->delete_user($data->id_user);
+
+            // Delete user account if exists (active = has user)
+            if (!empty($data->id_user)) {
+                $deleted_user = $this->auth->delete_user($data->id_user);
+                if (!$deleted_user) {
+                    $this->db->trans_rollback();
+                    $this->output_json(['status' => false, 'message' => 'Gagal menghapus akun user orangtua']);
+                    return;
+                }
+            }
             
             $this->db->trans_complete();
             
@@ -294,12 +262,12 @@ class Dataorangtua extends MY_Controller
     
     public function searchSiswa() {
         $term = $this->input->get('q');
-        $this->db->select('id_siswa, nama, nis, nama_kelas');
+        $this->db->select('master_siswa.id_siswa, master_siswa.nama, master_siswa.nis, master_kelas.nama_kelas');
         $this->db->from('master_siswa');
         $this->db->join('kelas_siswa', 'kelas_siswa.id_siswa = master_siswa.id_siswa', 'left');
         $this->db->join('master_kelas', 'master_kelas.id_kelas = kelas_siswa.id_kelas', 'left');
-        $this->db->like('nama', $term);
-        $this->db->or_like('nis', $term);
+        $this->db->like('master_siswa.nama', $term);
+        $this->db->or_like('master_siswa.nis', $term);
         $this->db->limit(10);
         $query = $this->db->get();
         $data = [];
@@ -363,16 +331,109 @@ class Dataorangtua extends MY_Controller
         $this->output_json($data);
     }
 
-    public function aktifkanSemua() {
-        $is_active = $this->input->post('is_active', true);
-        $msg = $is_active == 'aktifkan' ? ' diaktifkan' : ' dinonaktifkan';
+    public function sync_parents() {
+        if (!$this->input->is_ajax_request()) {
+            show_404();
+        }
+        
+        // 1. Get students with parent phone numbers
+        $this->db->select('*');
+        $this->db->from('master_siswa');
+        $this->db->where("nohp_ayah != '' OR nohp_ibu != ''", NULL, FALSE);
+        $students = $this->db->get()->result();
 
-        $count = $this->auth->aktifkanAllOrangtua($is_active);
-        $data = [
-            'status' => true,
-            'msg'    => $count . ' orangtua' . $msg
+        $stats = [
+            'processed' => 0,
+            'created_parents' => 0,
+            'linked_students' => 0,
+            'skipped' => 0
         ];
 
-        $this->output_json($data);
+        foreach ($students as $siswa) {
+            $phone = '';
+            $name = '';
+            $alamat_parent = '';
+            
+            // Prioritize Father, then Mother
+            if (!empty($siswa->nohp_ayah) && strlen($siswa->nohp_ayah) > 5) {
+                $phone = trim($siswa->nohp_ayah);
+                $name = $siswa->nama_ayah ?: 'Ayah ' . ($siswa->nama ?? '');
+                $alamat_parent = $siswa->alamat_ayah ?? '';
+            } elseif (!empty($siswa->nohp_ibu) && strlen($siswa->nohp_ibu) > 5) {
+                $phone = trim($siswa->nohp_ibu);
+                $name = $siswa->nama_ibu ?: 'Ibu ' . ($siswa->nama ?? '');
+                $alamat_parent = $siswa->alamat_ibu ?? '';
+            }
+
+            if (empty($alamat_parent)) {
+                $alamat_parent = $siswa->alamat ?? '';
+            }
+
+            if (empty($phone)) {
+                $stats['skipped']++;
+                continue;
+            }
+
+            // Auto-merge by phone: reuse existing parent if same No. HP
+            $parent = $this->db->get_where('master_orangtua', ['nohp' => $phone])->row();
+            $id_orangtua = null;
+
+            if ($parent) {
+                $id_orangtua = $parent->id_orangtua;
+                if (empty($parent->id_user) || empty($parent->username)) {
+                    $user = $this->db->get_where('users', ['phone' => $phone])->row();
+                    if (!$user) {
+                        $user = $this->db->get_where('users', ['username' => $phone])->row();
+                    }
+                    $update_parent = [];
+                    if ($user) {
+                        $update_parent['id_user'] = $user->id;
+                    }
+                    if (empty($parent->username)) {
+                        $update_parent['username'] = $phone;
+                    }
+                    if (!empty($update_parent)) {
+                        $this->db->update('master_orangtua', $update_parent, ['id_orangtua' => $parent->id_orangtua]);
+                    }
+                }
+            } else {
+                $id_user = null;
+                $user = $this->db->get_where('users', ['phone' => $phone])->row();
+                if (!$user) {
+                    $user = $this->db->get_where('users', ['username' => $phone])->row();
+                }
+                if ($user) {
+                    $id_user = $user->id;
+                }
+
+                // Create Parent Profile (no user creation here)
+                $insert_parent = [
+                    'id_user' => $id_user,
+                    'nama_orangtua' => $name,
+                    'username' => $phone,
+                    'nohp' => $phone,
+                    'alamat' => $alamat_parent,
+                    'foto' => 'uploads/profiles/default.jpg'
+                ];
+                $this->db->insert('master_orangtua', $insert_parent);
+                $id_orangtua = $this->db->insert_id();
+                $stats['created_parents']++;
+            }
+
+            // Link Student
+            if ($id_orangtua && $siswa->id_orangtua != $id_orangtua) {
+                $this->db->where('id_siswa', $siswa->id_siswa);
+                $this->db->update('master_siswa', ['id_orangtua' => $id_orangtua]);
+                $stats['linked_students']++;
+            }
+            
+            $stats['processed']++;
+        }
+
+        $this->output_json([
+            'status' => true,
+            'message' => "Sync Complete. Processed: {$stats['processed']}, Created Parents: {$stats['created_parents']}, Linked Students: {$stats['linked_students']}"
+        ]);
     }
+
 }
